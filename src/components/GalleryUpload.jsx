@@ -4,18 +4,29 @@ import { imageSrc } from "../cloudinary";
 import { ACCEPTED_TYPES, useCloudinaryUpload } from "../hooks/useCloudinaryUpload";
 import { GALLERY_MAX } from "../recipeOptions";
 
-//Extra photos for a recipe, beyond the cover. Several files can be picked
-//at once; they upload one after another (each needs its own signature) and
-//every success lands in the form as it finishes, so one bad file never
-//costs the others. The form stores only the URLs.
+//A set of photos: the recipe form's extra photos by default, and the pantry
+//photos on "What can I make?" with purpose="PANTRY". Several files can be
+//picked at once; they upload one after another (each needs its own
+//signature) and every success lands in the caller's state as it finishes,
+//so one bad file never costs the others. Only URLs are stored.
 
-export default function GalleryUpload({ value, onChange, disabled, max = GALLERY_MAX }) {
+export default function GalleryUpload({
+  value,
+  onChange,
+  disabled,
+  max = GALLERY_MAX,
+  purpose = "RECIPE",
+  noun = "extra photo",
+  addLabel = "+ Add photos",
+  hint = "Pick several at once if you like.",
+}) {
   const inputRef = useRef(null);
   const [progress, setProgress] = useState(null); // { done, total } while uploading
   const [errors, setErrors] = useState([]);
-  const upload = useCloudinaryUpload();
+  const upload = useCloudinaryUpload(purpose);
 
   const remaining = max - value.length;
+  const plural = (n) => (n === 1 ? noun : `${noun}s`);
 
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files ?? []);
@@ -58,7 +69,7 @@ export default function GalleryUpload({ value, onChange, disabled, max = GALLERY
           <li key={url} className="group relative">
             <img
               src={imageSrc(url, { width: 400 })}
-              alt={`Extra photo ${i + 1}`}
+              alt={`${noun} ${i + 1}`}
               className="aspect-square w-full rounded-xl border border-white/15 object-cover"
             />
             <button
@@ -66,7 +77,7 @@ export default function GalleryUpload({ value, onChange, disabled, max = GALLERY
               onClick={() => remove(url)}
               disabled={busy}
               className="absolute right-2 top-2 rounded-md bg-black/70 px-2 py-1 text-xs font-medium text-white opacity-90 transition-opacity hover:bg-black group-hover:opacity-100 disabled:opacity-40"
-              aria-label={`Remove extra photo ${i + 1}`}
+              aria-label={`Remove ${noun} ${i + 1}`}
             >
               Remove
             </button>
@@ -80,13 +91,13 @@ export default function GalleryUpload({ value, onChange, disabled, max = GALLERY
               onClick={() => inputRef.current?.click()}
               disabled={busy}
             >
-              {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...` : "+ Add photos"}
+              {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...` : addLabel}
             </button>
           </li>
         )}
       </ul>
       <p className="mt-2 text-xs text-white/50">
-        {value.length} of {max} extra photos{remaining > 0 ? ". Pick several at once if you like." : "."}
+        {value.length} of {max} {plural(max)}{remaining > 0 && hint ? `. ${hint}` : "."}
       </p>
 
       <input

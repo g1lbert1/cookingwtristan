@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { COMMENT_FIELDS, RECIPE_FIELDS } from "./queries";
+import { COMMENT_FIELDS, RECIPE_CARD_FIELDS, RECIPE_FIELDS } from "./queries";
 
 export const CREATE_RECIPE = gql`
   ${RECIPE_FIELDS}
@@ -84,15 +84,55 @@ export const UPDATE_USERNAME = gql`
 `;
 
 //Any signed-in user. Everything the browser needs to upload one photo straight to
-//Cloudinary; see components/ImageUpload.jsx.
+//Cloudinary; see hooks/useCloudinaryUpload.js. PANTRY uploads go to a folder
+//that is wiped as soon as the photos have been read.
 export const CREATE_IMAGE_UPLOAD_SIGNATURE = gql`
-  mutation CreateImageUploadSignature {
-    createImageUploadSignature {
+  mutation CreateImageUploadSignature($purpose: UploadPurpose) {
+    createImageUploadSignature(purpose: $purpose) {
       cloudName
       apiKey
       fields {
         name
         value
+      }
+    }
+  }
+`;
+
+//"What can I make?", step one: pantry photo URLs -> what the model saw.
+export const ANALYZE_PANTRY_PHOTOS = gql`
+  mutation AnalyzePantryPhotos($photoUrls: [String!]!) {
+    analyzePantryPhotos(photoUrls: $photoUrls) {
+      ingredients {
+        name
+        confidence
+        quantity
+      }
+      notes
+    }
+  }
+`;
+
+//Step two: the corrected ingredient list -> recipes grouped by how many
+//ingredients are missing. Cards need the same fields as any grid.
+export const MATCH_PANTRY = gql`
+  ${RECIPE_CARD_FIELDS}
+  mutation MatchPantry($ingredients: [String!]!) {
+    matchPantry(ingredients: $ingredients) {
+      exact {
+        ...RecipeCardFields
+      }
+      missingOne {
+        missing
+        recipe {
+          ...RecipeCardFields
+        }
+      }
+      missingTwo {
+        missing
+        recipe {
+          ...RecipeCardFields
+        }
       }
     }
   }

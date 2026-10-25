@@ -41,12 +41,13 @@ const uploadToCloudinary = async (file, sig) => {
 };
 
 //Returns upload(file) -> url. Throws with a user-facing message.
-export const useCloudinaryUpload = () => {
+//purpose: "RECIPE" (kept with the recipe) or "PANTRY" (read once, deleted).
+export const useCloudinaryUpload = (purpose = "RECIPE") => {
   const [getSignature] = useMutation(CREATE_IMAGE_UPLOAD_SIGNATURE);
   return async (file) => {
     const problem = fileProblem(file);
     if (problem) throw new Error(problem);
-    const { data } = await getSignature();
+    const { data } = await getSignature({ variables: { purpose } });
     return uploadToCloudinary(file, data.createImageUploadSignature);
   };
 };

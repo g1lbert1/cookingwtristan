@@ -6,6 +6,7 @@ import Recipes from './pages/Recipes';
 import Recipe from './pages/Recipe';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
+import WhatCanIMake from './pages/WhatCanIMake';
 import About from './pages/About';
 import CreateRecipe from './pages/CreateRecipe.jsx';
 import EditRecipe from './pages/EditRecipe.jsx';
@@ -19,6 +20,8 @@ import { useMe } from './hooks/useMe';
 const ProtectedCreateRecipe = withAuthenticationRequired(CreateRecipe);
 const ProtectedEditRecipe = withAuthenticationRequired(EditRecipe);
 const ProtectedProfile = withAuthenticationRequired(Profile);
+//Every check costs a model call, so the page is for signed-in users.
+const ProtectedWhatCanIMake = withAuthenticationRequired(WhatCanIMake);
 
 //The admin-only paths from before sharing. Old bookmarks and links still land
 //somewhere useful.
@@ -52,6 +55,7 @@ const App = () => {
             <Route path="/recipes/:slug/edit" element={<ProtectedEditRecipe />} />
             <Route path="/profile" element={<ProtectedProfile />} />
             <Route path="/u/:username" element={<PublicProfile />} />
+            <Route path="/what-can-i-make" element={<ProtectedWhatCanIMake />} />
             <Route path="/about" element={<About />} />
             <Route path="/admin/createRecipe" element={<Navigate to="/recipes/new" replace />} />
             <Route path="/admin/editRecipe/:slug" element={<LegacyEditRedirect />} />

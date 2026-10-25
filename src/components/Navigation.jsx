@@ -2,10 +2,27 @@ import { useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink } from "react-router-dom";
 
-//Layout, left to right: the cookingwtristan wordmark (home) | Profile.
-//Recipes and About are reached from the home page panel. Profile doubles as
-//the login button when nobody is signed in, so the bar keeps the same shape
-//in both states and the login lands on the profile.
+//Layout, left to right: the cookingwtristan wordmark (home) | What can I
+//make? | Profile. Recipes and About are reached from the home page panel.
+//Profile doubles as the login button when nobody is signed in, so the bar
+//keeps the same shape in both states and the login lands on the profile.
+//"What can I make?" needs a login too; the route handles that.
+
+const SparkleIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-4 w-4"
+    aria-hidden="true"
+  >
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
 
 const PersonIcon = () => (
   <svg
@@ -28,6 +45,10 @@ const PersonIcon = () => (
 //the current page is still identifiable.
 const pillClass = ({ isActive }) =>
   `btn btn-primary ${isActive ? "ring-2 ring-white/50 ring-offset-2 ring-offset-black" : ""}`;
+
+//Outlined pill for the secondary destination; filled while on that page.
+const secondaryClass = ({ isActive }) =>
+  `btn ${isActive ? "btn-primary" : "btn-secondary"}`;
 
 const Navigation = () => {
   const { isAuthenticated, isLoading, loginWithRedirect, error } = useAuth0();
@@ -56,22 +77,28 @@ const Navigation = () => {
           cookingwtristan
         </NavLink>
 
-        {isAuthenticated ? (
-          <NavLink to="/profile" className={pillClass}>
-            <PersonIcon />
-            Profile
+        <div className="flex items-center gap-2">
+          <NavLink to="/what-can-i-make" className={secondaryClass} aria-label="What can I make?">
+            <SparkleIcon />
+            <span className="hidden sm:inline">What can I make?</span>
           </NavLink>
-        ) : (
-          <button
-            type="button"
-            onClick={login}
-            disabled={isLoading}
-            className="btn btn-primary"
-          >
-            <PersonIcon />
-            Log in
-          </button>
-        )}
+          {isAuthenticated ? (
+            <NavLink to="/profile" className={pillClass}>
+              <PersonIcon />
+              Profile
+            </NavLink>
+          ) : (
+            <button
+              type="button"
+              onClick={login}
+              disabled={isLoading}
+              className="btn btn-primary"
+            >
+              <PersonIcon />
+              Log in
+            </button>
+          )}
+        </div>
       </nav>
     </header>
   );
