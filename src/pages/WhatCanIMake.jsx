@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useMutation } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { ANALYZE_PANTRY_PHOTOS, MATCH_PANTRY } from "../graphql/mutations";
+import { PANTRY_ENABLED } from "../graphql/queries";
 import { getErrorMessage } from "../graphql/errors";
 import GalleryUpload from "../components/GalleryUpload";
 import { RecipeGrid } from "../components/RecipeCard";
@@ -86,6 +87,11 @@ export default function WhatCanIMake() {
   const [matches, setMatches] = useState(null);
   const [error, setError] = useState(null);
 
+  //Say up front when the server has no model key, instead of failing on
+  //the first upload.
+  const { data: enabledData } = useQuery(PANTRY_ENABLED);
+  const unavailable = enabledData?.pantryEnabled === false;
+
   const [analyze, { loading: analyzing }] = useMutation(ANALYZE_PANTRY_PHOTOS);
   const [match, { loading: matching }] = useMutation(MATCH_PANTRY);
   const analyzingMsg = useRotating(ANALYZING, analyzing);
@@ -145,6 +151,12 @@ export default function WhatCanIMake() {
         Snap your fridge, your pantry or whatever is on the counter. We read what's there and find the recipes you can cook with it.
       </p>
 
+      {unavailable && (
+        <div role="status" className="mt-6 max-w-2xl rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/80">
+          Recipe suggestions aren't switched on for this site yet, so photos can't be checked right now.
+        </div>
+      )}
+
       {/* STEP 1: PHOTOS */}
       {items === null && (
         <section className="mt-8 max-w-2xl" aria-labelledby="step-photos">
@@ -153,7 +165,7 @@ export default function WhatCanIMake() {
             <GalleryUpload
               value={photos}
               onChange={setPhotos}
-              disabled={busy}
+              disabled={busy || unavailable}
               max={MAX_PHOTOS}
               purpose="PANTRY"
               noun="photo"
@@ -163,7 +175,7 @@ export default function WhatCanIMake() {
           </div>
           <p className="mt-3 text-xs text-white/50">Photos are deleted the moment they've been read. Nothing is kept.</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={runAnalysis} disabled={busy || photos.length === 0} className="btn btn-primary">
+            <button type="button" onClick={runAnalysis} disabled={busy || unavailable || photos.length === 0} className="btn btn-primary">
               {analyzing ? "Checking..." : "Check my kitchen"}
             </button>
             {analyzing && <Busy message={analyzingMsg} />}

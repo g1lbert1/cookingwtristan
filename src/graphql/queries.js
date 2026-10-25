@@ -99,6 +99,13 @@ export const GET_USER_PROFILE = gql`
   }
 `;
 
+//Whether "What can I make?" is switched on for this server.
+export const PANTRY_ENABLED = gql`
+  query PantryEnabled {
+    pantryEnabled
+  }
+`;
+
 //Live feedback while renaming. Always fetched from the network.
 export const CHECK_USERNAME = gql`
   query CheckUsername($username: String!) {
