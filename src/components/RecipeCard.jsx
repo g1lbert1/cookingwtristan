@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useMe } from "../hooks/useMe";
 import DeleteRecipeButton from "./DeleteRecipeButton";
 import { FavoriteButton, LikeButton } from "./ReactionButtons";
+import { FAVORITES_ENABLED } from "../features";
 import { imageSrc } from "../cloudinary";
 import AuthorLink from "./AuthorLink";
 
@@ -50,7 +51,7 @@ export const RecipeCard = ({ recipe, footer }) => {
       </div>
       <div className="mx-5 mb-5 flex flex-wrap items-center gap-2">
         <LikeButton recipe={recipe} />
-        <FavoriteButton recipe={recipe} />
+        {FAVORITES_ENABLED && <FavoriteButton recipe={recipe} />}
         {canManage(recipe) && (
           <span className="ml-auto flex items-center gap-4">
             <Link

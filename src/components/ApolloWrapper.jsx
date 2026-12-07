@@ -16,6 +16,23 @@ import { useAuth0 } from '@auth0/auth0-react';
 // next authenticated request went out without a bearer token.
 const auth = { getToken: null, canFetchToken: false, login: null };
 
+// Resolves once Auth0 has worked out whether someone is signed in. Every
+// request waits for it. Without the wait, queries that fire on page load (the
+// recipe list, a recipe page, the home page's warm-up) went out before the
+// session was restored, so the API answered as if for a stranger and
+// likedByMe was cached as false on recipes the visitor had already liked.
+// Pressing Like then changed nothing on the server (the like already
+// existed, so the count stayed put) and pressing it again took a like away.
+// Anonymous visitors barely notice the wait: with no session there is nothing
+// for Auth0 to restore. The timeout is a backstop so a stalled SDK cannot
+// keep the whole site from loading; past it, requests go out as before.
+const AUTH_SETTLE_TIMEOUT_MS = 8000;
+let markAuthSettled;
+const authSettled = Promise.race([
+  new Promise((resolve) => { markAuthSettled = resolve; }),
+  new Promise((resolve) => setTimeout(resolve, AUTH_SETTLE_TIMEOUT_MS)),
+]);
+
 // Errors that mean "the stored session cannot produce a token without the
 // user going through Auth0 again": the session cookie is gone, consent is
 // needed (always the case on localhost), or the cached tokens predate the
@@ -36,6 +53,7 @@ const httpLink = createHttpLink({
 });
 
 const authLink = setContext(async (_, { headers }) => {
+  await authSettled;
   if (!auth.canFetchToken || !auth.getToken) return { headers };
   try {
     const token = await auth.getToken();
@@ -78,6 +96,7 @@ const ApolloWrapper = ({ children }) => {
     auth.getToken = getAccessTokenSilently;
     auth.login = loginWithRedirect;
     auth.canFetchToken = !isLoading && isAuthenticated;
+    if (!isLoading) markAuthSettled();
   }, [getAccessTokenSilently, loginWithRedirect, isAuthenticated, isLoading]);
 
   return <ApolloProvider client={client}>{children}</ApolloProvider>;

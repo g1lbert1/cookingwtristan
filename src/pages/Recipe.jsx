@@ -7,6 +7,7 @@ import { useMe } from "../hooks/useMe";
 import { imageSrc } from "../cloudinary";
 import Seo from "../components/Seo";
 import { FavoriteButton, LikeButton } from "../components/ReactionButtons";
+import { FAVORITES_ENABLED } from "../features";
 import Comments from "../components/Comments";
 import AuthorLink from "../components/AuthorLink";
 import { ArrowLeftIcon } from "../components/Icons";
@@ -111,7 +112,7 @@ const Byline = ({ recipe, className = "mt-4 text-white/70" }) => (
 const Reactions = ({ recipe, className = "mt-5" }) => (
   <div className={`flex flex-wrap items-center gap-3 ${className}`}>
     <LikeButton recipe={recipe} tone="dark" />
-    <FavoriteButton recipe={recipe} tone="dark" />
+    {FAVORITES_ENABLED && <FavoriteButton recipe={recipe} tone="dark" />}
   </div>
 );
 

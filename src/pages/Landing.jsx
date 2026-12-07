@@ -3,54 +3,31 @@ import { Link } from "react-router-dom";
 import { useApolloClient } from "@apollo/client/react";
 import { GET_RECIPES } from "../graphql/queries";
 import GalleryBackground from "../components/GalleryBackground";
-import Balatro from "../components/Balatro";
 import Seo from "../components/Seo";
 import { ArrowRightIcon } from "../components/Icons";
 
-//Landing page: a scrolling photo wall on the black page behind one plum
-//panel that holds the two doors into the site. The panel and the doors have
-//no rule around them: plum on black and black on plum separate them. This
-//route sits outside the shared centered container so the background runs
-//full-bleed.
-//
-//Each door runs its own Balatro paint shader (see src/background.md): black
-//paint with a violet swirl, no cursor interaction, no intro spin. A gradient
-//scrim keeps the label legible over the brightest streaks. The shader only
-//draws while the panel is on screen and the tab is visible.
+//Landing page: a wall of small photos drifts over the black page, and the
+//two doors into the site sit in the middle as white cards that turn plum on
+//hover. This route sits outside the shared centered container so the wall
+//runs full-bleed.
 
-const SWIRL = {
-  color1: "#000000",
-  color2: "#6a1fd6",
-  color3: "#000000",
-  swirl: 1,
-  pixelSize: 1,
-  lighting: 0.45,
-  speed: 0.7,
-  mouseInteraction: false,
-  clickSwirl: false,
-  intro: false,
-  maxDevicePixelRatio: 1.5,
-};
-
+//The wrapper marks the door's resting place for the photo wall: when a
+//hovered photo grows into it, GalleryBackground slides the card inside (not
+//the wrapper) up, down, left or right to make room.
 const Door = ({ to, title, blurb, cta }) => (
+  <div data-gallery-push className="grid">
   <Link
     to={to}
-    className="group relative isolate flex min-h-60 flex-col justify-end overflow-hidden rounded-2xl p-6 text-white transition-[filter] hover:brightness-110 sm:min-h-72 sm:p-8"
+    className="door group flex min-h-60 flex-col justify-end rounded-2xl bg-white p-6 text-black shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] hover:bg-plum hover:text-white sm:min-h-72 sm:p-8"
   >
-    <div className="absolute inset-0 -z-20" aria-hidden="true">
-      <Balatro {...SWIRL} />
-    </div>
-    <div
-      className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/30 to-transparent"
-      aria-hidden="true"
-    />
     <h2 className="font-display text-5xl leading-none tracking-tight sm:text-6xl">{title}</h2>
-    <p className="mt-3 max-w-xs text-white/80">{blurb}</p>
+    <p className="mt-3 max-w-xs text-black/70 transition-colors duration-150 group-hover:text-white/80">{blurb}</p>
     <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
       {cta}
       <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
     </span>
   </Link>
+  </div>
 );
 
 //Asks for the recipe list as soon as the home page is up. The API host spins
@@ -74,18 +51,10 @@ const Landing = () => {
       <Seo image="/og-image.jpg" />
       <GalleryBackground />
 
-      <section
-        className="panel relative z-10 w-full max-w-4xl border-0 p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] sm:p-10"
-        aria-labelledby="landing-heading"
-      >
-        <h1
-          id="landing-heading"
-          className="font-display text-center text-5xl leading-none tracking-tight text-balance text-white sm:text-6xl md:text-7xl"
-        >
-          Cooking with Tristan
-        </h1>
+      <section className="relative z-10 w-full max-w-4xl" aria-labelledby="landing-heading">
+        <h1 id="landing-heading" className="sr-only">Cooking with Tristan</h1>
 
-        <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
           <Door
             to="/recipes"
             title="Recipes"
