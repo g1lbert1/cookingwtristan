@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useMe } from "../hooks/useMe";
 import DeleteRecipeButton from "./DeleteRecipeButton";
 import { FavoriteButton, LikeButton } from "./ReactionButtons";
+import { FAVORITES_ENABLED } from "../features";
 import { imageSrc } from "../cloudinary";
 import AuthorLink from "./AuthorLink";
 
@@ -17,7 +18,9 @@ const formatPrepTime = (minutes) => {
 //favorite, edit and delete controls sit outside it so links and buttons are
 //never nested inside the anchor. Edit and delete show only to the poster
 //and to admins.
-export const RecipeCard = ({ recipe }) => {
+//footer: optional extra line under the controls (the pantry page uses it
+//for "Missing: ...").
+export const RecipeCard = ({ recipe, footer }) => {
   const { canManage } = useMe();
   return (
     <li className="card flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-plum/40 hover:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.9)]">
@@ -48,7 +51,7 @@ export const RecipeCard = ({ recipe }) => {
       </div>
       <div className="mx-5 mb-5 flex flex-wrap items-center gap-2">
         <LikeButton recipe={recipe} />
-        <FavoriteButton recipe={recipe} />
+        {FAVORITES_ENABLED && <FavoriteButton recipe={recipe} />}
         {canManage(recipe) && (
           <span className="ml-auto flex items-center gap-4">
             <Link
@@ -61,14 +64,18 @@ export const RecipeCard = ({ recipe }) => {
           </span>
         )}
       </div>
+      {footer && (
+        <div className="border-t border-black/10 px-5 py-3 text-sm text-black/70">{footer}</div>
+      )}
     </li>
   );
 };
 
-export const RecipeGrid = ({ recipes }) => (
+//footerFor(recipe) -> node, when a grid needs a line under each card.
+export const RecipeGrid = ({ recipes, footerFor }) => (
   <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {recipes.map((recipe) => (
-      <RecipeCard key={recipe._id} recipe={recipe} />
+      <RecipeCard key={recipe._id} recipe={recipe} footer={footerFor?.(recipe)} />
     ))}
   </ul>
 );

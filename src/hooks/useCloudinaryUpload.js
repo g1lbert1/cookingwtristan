@@ -1,5 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 import { CREATE_IMAGE_UPLOAD_SIGNATURE } from "../graphql/mutations";
+import { WHAT_CAN_I_MAKE_ENABLED } from "../features";
 
 //One photo, browser to Cloudinary. We ask our API for a signed set of upload
 //fields (signed-in users; the secret stays on the server), post the file
@@ -41,12 +42,14 @@ const uploadToCloudinary = async (file, sig) => {
 };
 
 //Returns upload(file) -> url. Throws with a user-facing message.
-export const useCloudinaryUpload = () => {
+//purpose: "RECIPE" (kept with the recipe) or "PANTRY" (read once, deleted).
+export const useCloudinaryUpload = (purpose = "RECIPE") => {
   const [getSignature] = useMutation(CREATE_IMAGE_UPLOAD_SIGNATURE);
   return async (file) => {
     const problem = fileProblem(file);
     if (problem) throw new Error(problem);
-    const { data } = await getSignature();
+    //Without "What can I make?" the mutation takes no purpose (see mutations.js).
+    const { data } = await getSignature(WHAT_CAN_I_MAKE_ENABLED ? { variables: { purpose } } : undefined);
     return uploadToCloudinary(file, data.createImageUploadSignature);
   };
 };

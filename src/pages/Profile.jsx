@@ -7,8 +7,10 @@ import { UPDATE_USERNAME } from "../graphql/mutations";
 import { getErrorMessage } from "../graphql/errors";
 import { RecipeGrid } from "../components/RecipeCard";
 import Seo from "../components/Seo";
+import { FAVORITES_ENABLED } from "../features";
 import { USERNAME_MAX, profilePath, usernameShapeProblem } from "../usernameRules";
 
+//The Favorites tab is hidden while favorites are switched off (src/features.js).
 const TABS = [
   {
     key: "recipes",
@@ -28,7 +30,7 @@ const TABS = [
     empty: "Favorite a recipe to keep it handy here.",
     action: { to: "/recipes", label: "Browse recipes" },
   },
-];
+].filter((tab) => FAVORITES_ENABLED || tab.key !== "favoriteRecipes");
 
 //The three lists come from one query on `me`. The like and favorite buttons
 //evict the matching list from the cached User after a change, which makes

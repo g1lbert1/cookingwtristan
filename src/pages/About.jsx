@@ -2,7 +2,6 @@ import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { about } from "../content/about";
 import Seo from "../components/Seo";
-import Balatro from "../components/Balatro";
 import { ArrowRightIcon } from "../components/Icons";
 
 //The tilt brings the motion library with it, so it loads only on this page
@@ -16,25 +15,9 @@ const Tilt = ({ children, ...props }) => (
 
 //About page. All copy lives in src/content/about.js; this file is layout.
 //
-//One Balatro accent on the whole page: a tone-on-tone plum swirl behind the
-//"why this site" panel, dimmed so it reads as texture under the text. The
-//rest of the page is type, white cards and plum tints. The project and
-//education cards tilt toward the cursor (TiltCard); nothing else does.
-
-const ACCENT_SWIRL = {
-  color1: "#2b0042",
-  color2: "#5a1f86",
-  color3: "#14001f",
-  contrast: 2,
-  lighting: 0.25,
-  swirl: 0.6,
-  pixelSize: 1,
-  speed: 0.4,
-  mouseInteraction: false,
-  clickSwirl: false,
-  intro: false,
-  maxDevicePixelRatio: 1.5,
-};
+//The page is type, white cards and plum tints; the "why this site" panel is
+//a plain plum block. The project and education cards tilt toward the cursor
+//(TiltCard); nothing else does.
 
 const icon = "h-4 w-4 shrink-0";
 const MailIcon = () => (
@@ -50,11 +33,6 @@ const GitHubIcon = () => (
 const LinkedInIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={icon} aria-hidden="true">
     <path d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19h-3V9.5h2.9v1.3a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.6 2 3.6 4.6V19Z" />
-  </svg>
-);
-const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={icon} aria-hidden="true">
-    <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
   </svg>
 );
 const ExternalIcon = () => (
@@ -100,15 +78,10 @@ const About = () => {
 
       <div className="mt-6 flex flex-wrap gap-2">
         {links.github && (
-          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-secondary"><GitHubIcon /> GitHub</a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid"><GitHubIcon /> GitHub</a>
         )}
         {links.linkedin && (
-          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-secondary"><LinkedInIcon /> LinkedIn</a>
-        )}
-        {links.resume && (
-          <a href={links.resume} download className="btn btn-primary">
-            <DownloadIcon /> Download resume
-          </a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid"><LinkedInIcon /> LinkedIn</a>
         )}
       </div>
 
@@ -122,10 +95,7 @@ const About = () => {
             </div>
           </section>
 
-          <section aria-labelledby="about-why" className="panel relative isolate overflow-hidden p-6 text-white sm:p-8">
-            <div className="absolute inset-0 -z-10 opacity-70" aria-hidden="true">
-              <Balatro {...ACCENT_SWIRL} />
-            </div>
+          <section aria-labelledby="about-why" className="panel p-6 text-white sm:p-8">
             <h2 id="about-why" className="font-display text-3xl leading-none tracking-tight sm:text-4xl">{whyThisSite.heading}</h2>
             <div className="mt-4 max-w-prose space-y-4 leading-relaxed text-white/90">
               {whyThisSite.paragraphs.map((p, i) => <p key={i}>{p}</p>)}

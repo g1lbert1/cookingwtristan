@@ -104,6 +104,18 @@ button:not(:disabled) {
   .btn-primary:not(:disabled):hover {
     background-color: rgb(255 255 255 / 0.86);
   }
+  /* solid = the nav bar's white pill: black ink, and on hover it fills plum
+     with white ink. The faint rule keeps its edge on the black bar. Not for
+     plum panels, where the hover fill would vanish. */
+  .btn-solid {
+    background-color: #fff;
+    color: #000;
+  }
+  .btn-solid:not(:disabled):hover {
+    background-color: var(--color-plum);
+    border-color: rgb(255 255 255 / 0.3);
+    color: #fff;
+  }
   .btn-secondary {
     border-color: rgb(255 255 255 / 0.3);
     color: #fff;
@@ -185,7 +197,142 @@ button:not(:disabled) {
 .gallery-scroll-up   { animation: gallery-up 60s linear infinite; }
 .gallery-scroll-down { animation: gallery-down 60s linear infinite; }
 
+/* Hovering a photo: it grows, and the photos above and below and the
+   columns either side slide out of its way. All transforms, so the column keeps its height and the loop its
+   seam. The slide is half the growth, measured on the tile (photo plus the
+   space under it), which leaves the usual space on both sides. The easing
+   of the drift itself is in GalleryBackground.jsx. Hover-capable pointers
+   only. */
+.gallery-col,
+.gallery-tile,
+.gallery-tile a {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The home page doors slide at the same pace when a grown photo needs their
+   space (GalleryBackground.jsx sets the transform), and keep their quick
+   colour change on hover. */
+.door {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms,
+    color 150ms;
+}
+@media (hover: hover) {
+  .gallery-wall {
+    --gallery-grow: 1.4;
+  }
+  .gallery-tile:has(a:hover) {
+    z-index: 1;
+  }
+  .gallery-tile a:hover {
+    transform: scale(var(--gallery-grow));
+    box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.9);
+  }
+  .gallery-tile:has(~ .gallery-tile a:hover) {
+    transform: translateY(calc((1 - var(--gallery-grow)) * 50%));
+  }
+  .gallery-tile:has(a:hover) ~ .gallery-tile {
+    transform: translateY(calc((var(--gallery-grow) - 1) * 50%));
+  }
+  /* Columns to the left and right step aside by half the growth too. A
+     photo is 81% of its column, hence the 40.5%. */
+  .gallery-col:has(~ .gallery-col a:hover) {
+    transform: translateX(calc((1 - var(--gallery-grow)) * 40.5%));
+  }
+  .gallery-col:has(a:hover) ~ .gallery-col {
+    transform: translateX(calc((var(--gallery-grow) - 1) * 40.5%));
+  }
+
+  /* The dish-name speech bubble. It straddles the grown photo's top edge
+     (0.875rem of overlap, BUBBLE_OVERLAP in GalleryBackground.jsx) with its
+     tail pointing into the photo, and is never wider than the grown photo,
+     so it stays inside the wall; long names wrap. It pops out of the tail
+     once the photo has started growing, then the letters arrive one at a
+     time. Leaving is quick: the whole bubble fades in 120ms and the letters
+     reset once it is gone. data-below (set in GalleryBackground.jsx when
+     there is no room above) hangs it from the bottom edge instead. */
+  .gallery-bubble {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: calc(100% + (var(--gallery-grow) - 1) * 50% - 0.875rem);
+    width: max-content;
+    max-width: calc(var(--gallery-grow) * 100%);
+    translate: -50% 0;
+    scale: 0.5;
+    transform-origin: 50% calc(100% + 0.4375rem);
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 0.875rem;
+    background-color: #fff;
+    padding: 0.5rem 0.875rem;
+    color: #000;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.85);
+    transition:
+      opacity 120ms ease-in,
+      scale 120ms ease-in;
+  }
+  .gallery-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 0.1875rem;
+    background-color: inherit;
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  .gallery-bubble[data-below] {
+    top: calc(100% + (var(--gallery-grow) - 1) * 50% - 0.875rem);
+    bottom: auto;
+    transform-origin: 50% -0.4375rem;
+  }
+  .gallery-bubble[data-below]::after {
+    top: 0;
+  }
+  .gallery-bubble span {
+    opacity: 0;
+    transition: opacity 0s linear 120ms;
+  }
+  .gallery-tile a:hover + .gallery-bubble {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 240ms ease-out 180ms,
+      scale 560ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+  }
+  .gallery-tile a:hover + .gallery-bubble span {
+    opacity: 1;
+    transition-delay: calc(460ms + var(--i) * 45ms);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gallery-scroll-up,
   .gallery-scroll-down { animation: none; }
+  /* The bubble still names the dish, without the pop or the typing. */
+  .gallery-bubble {
+    scale: 1;
+  }
+  .gallery-tile a:hover + .gallery-bubble {
+    transition: opacity 200ms ease-out;
+  }
+  .gallery-tile a:hover + .gallery-bubble span {
+    transition-delay: 0s;
+  }
+}
+
+/* No bubble where there is no hover to raise it. */
+@media not (hover: hover) {
+  .gallery-bubble { display: none; }
 }
