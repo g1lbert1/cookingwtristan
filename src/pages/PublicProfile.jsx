@@ -6,6 +6,7 @@ import { useMe } from "../hooks/useMe";
 import { RecipeGrid } from "../components/RecipeCard";
 import Seo from "../components/Seo";
 import { profilePath } from "../usernameRules";
+import { PROFILE_ENABLED } from "../features";
 
 //Someone's public page at /u/:username: their name, avatar and recipes.
 //Likes and favorites are private and stay on /profile. The viewer's own page
@@ -107,10 +108,15 @@ const PublicProfile = () => {
               </p>
               {isMe && (
                 <p className="mt-1 text-sm text-white/60">
-                  This is how others see you.{" "}
-                  <Link to="/profile" className="underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-white">
-                    Edit your profile
-                  </Link>
+                  This is how others see you.
+                  {PROFILE_ENABLED && (
+                    <>
+                      {" "}
+                      <Link to="/profile" className="underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-white">
+                        Edit your profile
+                      </Link>
+                    </>
+                  )}
                 </p>
               )}
             </div>

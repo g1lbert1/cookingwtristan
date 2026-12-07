@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useWallPaused, setWallPaused } from "../wallMotion";
-import { PROFILE_NAV_ENABLED } from "../features";
+import { PROFILE_ENABLED, WHAT_CAN_I_MAKE_ENABLED } from "../features";
 
 //Layout, left to right: pause button (home page only) | the cookingwtristan
 //wordmark (home) | What can I make? | Profile. The pause button stops and
@@ -13,7 +13,8 @@ import { PROFILE_NAV_ENABLED } from "../features";
 //there for signed-in users is switched off in src/features.js (the profile
 //page still exists at /profile); with it back on, signed-in users get
 //Profile there again and log out from the profile page.
-//"What can I make?" needs a login too; the route handles that.
+//"What can I make?" needs a login too; the route handles that. It is
+//switched off in src/features.js for now, so the button is not shown.
 
 const SparkleIcon = () => (
   <svg
@@ -106,7 +107,7 @@ const Navigation = () => {
   //the Profile button is what they pressed). Logging out lands on the home
   //page, the same as the button on the profile page.
   const login = () =>
-    loginWithRedirect({ appState: { returnTo: PROFILE_NAV_ENABLED ? "/profile" : pathname } });
+    loginWithRedirect({ appState: { returnTo: PROFILE_ENABLED ? "/profile" : pathname } });
   const logout = () =>
     auth0Logout({ logoutParams: { returnTo: window.location.origin } });
 
@@ -139,11 +140,13 @@ const Navigation = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <NavLink to="/what-can-i-make" className={secondaryClass} aria-label="What can I make?">
-            <SparkleIcon />
-            <span className="hidden sm:inline">What can I make?</span>
-          </NavLink>
-          {isAuthenticated && PROFILE_NAV_ENABLED ? (
+          {WHAT_CAN_I_MAKE_ENABLED && (
+            <NavLink to="/what-can-i-make" className={secondaryClass} aria-label="What can I make?">
+              <SparkleIcon />
+              <span className="hidden sm:inline">What can I make?</span>
+            </NavLink>
+          )}
+          {isAuthenticated && PROFILE_ENABLED ? (
             <NavLink to="/profile" className={pillClass}>
               <PersonIcon />
               Profile

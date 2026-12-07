@@ -78,10 +78,10 @@ const About = () => {
 
       <div className="mt-6 flex flex-wrap gap-2">
         {links.github && (
-          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-secondary"><GitHubIcon /> GitHub</a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid"><GitHubIcon /> GitHub</a>
         )}
         {links.linkedin && (
-          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-secondary"><LinkedInIcon /> LinkedIn</a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid"><LinkedInIcon /> LinkedIn</a>
         )}
       </div>
 
