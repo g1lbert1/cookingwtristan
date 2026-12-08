@@ -2,7 +2,7 @@ import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { about } from "../content/about";
 import Seo from "../components/Seo";
-import { ArrowRightIcon } from "../components/Icons";
+import { ArrowRightIcon, SwapLabel } from "../components/Icons";
 
 //The tilt brings the motion library with it, so it loads only on this page
 //and the cards render flat until it arrives.
@@ -35,9 +35,14 @@ const LinkedInIcon = () => (
     <path d="M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2ZM8 19H5V9.5h3V19ZM6.5 8.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4ZM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5s-1.8 1.2-1.8 2.4V19h-3V9.5h2.9v1.3a3.2 3.2 0 0 1 2.9-1.6c3.1 0 3.6 2 3.6 4.6V19Z" />
   </svg>
 );
+const PhoneIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={icon} aria-hidden="true">
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  </svg>
+);
 const ExternalIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-    <path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
+    <path d="M7 7h10v10M17 7 7 17" />
   </svg>
 );
 
@@ -78,10 +83,10 @@ const About = () => {
 
       <div className="mt-6 flex flex-wrap gap-2">
         {links.github && (
-          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid"><GitHubIcon /> GitHub</a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<GitHubIcon />}>GitHub</SwapLabel></a>
         )}
         {links.linkedin && (
-          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid"><LinkedInIcon /> LinkedIn</a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<LinkedInIcon />}>LinkedIn</SwapLabel></a>
         )}
       </div>
 
@@ -100,9 +105,10 @@ const About = () => {
             <div className="mt-4 max-w-prose space-y-4 leading-relaxed text-white/90">
               {whyThisSite.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
             </div>
-            <Link to={whyThisSite.cta.to} className="btn btn-primary mt-6">
+            {/* On hover or keyboard focus the arrow grows and leans right. */}
+            <Link to={whyThisSite.cta.to} className="btn btn-primary group mt-6">
               {whyThisSite.cta.label}
-              <ArrowRightIcon />
+              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-1.5 motion-safe:group-hover:scale-135 motion-safe:group-focus-visible:translate-x-1.5 motion-safe:group-focus-visible:scale-135" />
             </Link>
           </section>
 
@@ -181,11 +187,8 @@ const About = () => {
               {links.email && (
                 <li><a href={`mailto:${links.email}`} className={contactLink}><MailIcon /> {links.email}</a></li>
               )}
-              {links.github && (
-                <li><a href={links.github} target="_blank" rel="noreferrer" className={contactLink}><GitHubIcon /> {links.github.replace(/^https?:\/\//, "")}</a></li>
-              )}
-              {links.linkedin && (
-                <li><a href={links.linkedin} target="_blank" rel="noreferrer" className={contactLink}><LinkedInIcon /> {links.linkedin.replace(/^https?:\/\//, "")}</a></li>
+              {links.phone && (
+                <li><a href={`tel:+1${links.phone.replace(/\D/g, "")}`} className={contactLink}><PhoneIcon /> {links.phone}</a></li>
               )}
             </ul>
           </section>

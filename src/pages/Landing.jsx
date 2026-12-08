@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import { useApolloClient } from "@apollo/client/react";
 import { GET_RECIPES } from "../graphql/queries";
 import GalleryBackground from "../components/GalleryBackground";
+import { useWallShown } from "../wallMotion";
 import Seo from "../components/Seo";
 import { ArrowRightIcon } from "../components/Icons";
 
 //Landing page: a wall of small photos drifts over the black page, and the
 //two doors into the site sit in the middle as white cards that turn plum on
 //hover. This route sits outside the shared centered container so the wall
-//runs full-bleed.
+//runs full-bleed. Phone-sized screens get the doors on the plain black page,
+//with no wall (useWallShown in src/wallMotion.js).
 
 //The wrapper marks the door's resting place for the photo wall: when a
 //hovered photo grows into it, GalleryBackground slides the card inside (not
@@ -46,10 +48,11 @@ const useWarmRecipes = () => {
 
 const Landing = () => {
   useWarmRecipes();
+  const wallShown = useWallShown();
   return (
     <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
       <Seo image="/og-image.jpg" />
-      <GalleryBackground />
+      {wallShown && <GalleryBackground />}
 
       <section className="relative z-10 w-full max-w-4xl" aria-labelledby="landing-heading">
         <h1 id="landing-heading" className="sr-only">Cooking with Tristan</h1>

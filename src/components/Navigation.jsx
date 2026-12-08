@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useWallPaused, setWallPaused } from "../wallMotion";
+import { useWallPaused, useWallShown, setWallPaused } from "../wallMotion";
 import { PROFILE_ENABLED, WHAT_CAN_I_MAKE_ENABLED } from "../features";
+import { SwapLabel } from "./Icons";
 
 //Layout, left to right: pause button (home page only) | the cookingwtristan
 //wordmark (home) | What can I make? | Profile. The pause button stops and
@@ -99,7 +100,9 @@ const Navigation = () => {
   }, [error]);
 
   const { pathname } = useLocation();
-  const onHome = pathname === "/";
+  //The pause button belongs to the photo wall, so it is only there when the
+  //wall is: on the home page, on screens wide enough to show it.
+  const onHome = useWallShown() && pathname === "/";
   const wallPaused = useWallPaused();
   const motionLabel = wallPaused ? "Play background motion" : "Pause background motion";
 
@@ -132,10 +135,9 @@ const Navigation = () => {
           <NavLink
             to="/"
             end
-            className="btn btn-solid font-display text-base leading-5"
+            className="btn btn-solid btn-swap font-display text-base leading-5"
           >
-            <HomeIcon />
-            cookingwtristan
+            <SwapLabel icon={<HomeIcon />}>cookingwtristan</SwapLabel>
           </NavLink>
         </div>
 
@@ -152,19 +154,17 @@ const Navigation = () => {
               Profile
             </NavLink>
           ) : isAuthenticated ? (
-            <button type="button" onClick={logout} className="btn btn-solid">
-              <PersonIcon />
-              Log out
+            <button type="button" onClick={logout} className="btn btn-solid btn-swap">
+              <SwapLabel icon={<PersonIcon />}>Log out</SwapLabel>
             </button>
           ) : (
             <button
               type="button"
               onClick={login}
               disabled={isLoading}
-              className="btn btn-solid"
+              className="btn btn-solid btn-swap"
             >
-              <PersonIcon />
-              Log in
+              <SwapLabel icon={<PersonIcon />}>Log in</SwapLabel>
             </button>
           )}
         </div>

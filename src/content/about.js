@@ -1,8 +1,8 @@
 //Everything the About page shows. Edit this file, not the page, to update
 //your CV. Text is plain strings; arrays render as lists in order.
 //
-//Nothing here should be private: it is public on the site. Keep phone
-//numbers and street addresses out.
+//Nothing here should be private: it is public on the site. The phone number
+//under links is there on purpose; keep street addresses out.
 
 export const about = {
   name: "Tristan Mikiewicz",
@@ -15,6 +15,8 @@ export const about = {
 
   links: {
     email: "tristanmikie@gmail.com",
+    //Shown under "Get in touch" as a tap-to-call link. null hides it.
+    phone: "908-448-5913",
     github: "https://github.com/g1lbert1",
     linkedin: "https://linkedin.com/in/tristan-mikiewicz",
   },

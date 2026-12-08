@@ -23,7 +23,7 @@ export const LAYOUTS = [
 //Dark surfaces; white text clears each at 9:1 or better, and each as text on
 //white clears 9:1 too. Plum is the site colour and the default.
 export const ACCENTS = [
-  { value: "PLUM", label: "Plum", color: "#2b0042" },
+  { value: "PLUM", label: "Plum", color: "#67009e" },
   { value: "VIOLET", label: "Violet", color: "#5a1f86" },
   { value: "BERRY", label: "Berry", color: "#7a1748" },
   { value: "TEAL", label: "Teal", color: "#0b4f4a" },

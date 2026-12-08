@@ -28,3 +28,16 @@ export const PlusIcon = ({ className = "h-4 w-4" }) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+
+//What goes inside a .btn-swap button (index.css): its icon, its label, and
+//an arrow waiting off the right edge. On hover the icon slides out to the
+//left, the label moves into its place and the arrow slides in after it; the
+//button keeps its width because the arrow takes exactly the room the icon
+//gave up.
+export const SwapLabel = ({ icon, children }) => (
+  <>
+    <span className="swap-icon">{icon}</span>
+    <span className="swap-label">{children}</span>
+    <ArrowRightIcon className="swap-arrow h-4 w-4" />
+  </>
+);
