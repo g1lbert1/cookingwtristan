@@ -5,11 +5,12 @@ import { imageSrc } from "../cloudinary";
 import { useWallPaused } from "../wallMotion";
 
 //Wall of small photos drifting over the landing page's black ground. Each
-//column lists its photos twice and is animated by exactly half its height,
+//column lists its photos twice and is moved by exactly half its height,
 //so the loop is seamless. The space between photos is padding on each tile,
 //not a flex gap, so half the column is exactly one set of photos. Odd
-//columns drift up, even columns drift down. Keyframes live in index.css,
-//which also stops the motion when the user prefers reduced motion.
+//columns drift up, even columns drift down. The motion is driven from
+//useWallMotion below, which keeps it still when the user prefers reduced
+//motion.
 //
 //Every column shows PER_COLUMN photos, starting STRIDE further into the list
 //than the column before it, so neighbours never line up on the same photo
@@ -131,50 +132,57 @@ const columns = Array.from({ length: COLUMNS }, (_, c) =>
   ),
 );
 
-//Eases the drift's speed instead of freezing it: the columns keep their CSS
-//animations (so the browser still runs them off the main thread) and this
-//only steers their playback rate toward 0 while a photo is hovered or the
-//visitor has paused the wall, and back to 1 otherwise. The loop runs for the fraction of a second a change takes
-//and is otherwise idle.
-const useEasedPause = (wallRef, paused) => {
+//Moves the wall. Each column's position is worked out here, once a frame,
+//and written as a transform; nothing is left to a CSS animation. That keeps
+//what is drawn and what the page measures (for the doors and the bubble) in
+//step at every moment. Steering the speed of a CSS animation instead let the
+//two drift apart, which showed up as flicker and as bubbles placed for a
+//photo that was drawn somewhere else.
+//
+//A column's place in its loop is a fraction from 0 to 1; one loop moves it
+//by half its height (one of its two sets of photos) and takes DURATION
+//seconds. The speed eases toward 0 while a photo is hovered, the visitor has
+//paused the wall or they prefer reduced motion, and back to 1 otherwise.
+//While the wall is still, the frame loop is not running at all.
+const DURATION = (c) => 70 + c * 10;
+const offset = (c, phase) => `translate3d(0, ${-(c % 2 === 0 ? phase : 1 - phase) * 50}%, 0)`;
+
+const useWallMotion = (wallRef, paused) => {
   const pausedRef = useRef(paused);
   const setPausedRef = useRef(null);
 
   useEffect(() => {
     const wall = wallRef.current;
     if (!wall) return;
+    const tracks = [...wall.querySelectorAll(".gallery-track")];
+    const phases = tracks.map(() => 0);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hovering = false;
     let held = pausedRef.current;
-    let rate = held ? 0 : 1;
-    let target = rate;
+    let target = held || reduced.matches ? 0 : 1;
+    let rate = target;
     let raf = 0;
     let last = 0;
 
-    const apply = () => {
-      wall.querySelectorAll(".gallery-track").forEach((track) => {
-        track.getAnimations().forEach((animation) => {
-          animation.playbackRate = rate;
-        });
-      });
-    };
     const step = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       rate += (target - rate) * (1 - Math.exp(-dt / EASE_TIME));
       if (Math.abs(target - rate) < 0.01) rate = target;
-      apply();
-      raf = rate === target ? 0 : requestAnimationFrame(step);
+      tracks.forEach((track, c) => {
+        phases[c] = (phases[c] + (dt * rate) / DURATION(c)) % 1;
+        track.style.transform = offset(c, phases[c]);
+      });
+      raf = rate === 0 && target === 0 ? 0 : requestAnimationFrame(step);
     };
-    const steer = (next) => {
-      target = next;
-      if (raf || rate === target) return;
+    const retarget = () => {
+      target = hovering || held || reduced.matches ? 0 : 1;
+      if (raf || (rate === 0 && target === 0)) return;
       last = performance.now();
       raf = requestAnimationFrame(step);
     };
-
-    const retarget = () => steer(hovering || held ? 0 : 1);
-    //Arriving already paused: start still, with no drift to ease out of.
-    if (held) apply();
+    retarget();
+    reduced.addEventListener("change", retarget);
     setPausedRef.current = (next) => {
       held = next;
       retarget();
@@ -217,6 +225,7 @@ const useEasedPause = (wallRef, paused) => {
     wall.addEventListener("transitionrun", onRun);
     return () => {
       cancelAnimationFrame(raf);
+      reduced.removeEventListener("change", retarget);
       clearTimeout(settle);
       setPausedRef.current = null;
       clearRoom();
@@ -246,7 +255,7 @@ const Bubble = ({ name }) => (
 
 const GalleryBackground = () => {
   const wallRef = useRef(null);
-  useEasedPause(wallRef, useWallPaused());
+  useWallMotion(wallRef, useWallPaused());
 
   return (
     <div ref={wallRef} className="gallery-wall absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -254,8 +263,8 @@ const GalleryBackground = () => {
         {columns.map((images, c) => (
           <div key={c} className={`gallery-col min-w-0 flex-1 ${c >= 4 ? "hidden sm:block" : ""}`}>
             <div
-              className={`gallery-track flex flex-col ${c % 2 === 0 ? "gallery-scroll-up" : "gallery-scroll-down"}`}
-              style={{ animationDuration: `${70 + c * 10}s` }}
+              className="gallery-track flex flex-col"
+              style={{ transform: offset(c, 0) }}
             >
               {[0, 1].map((copy) =>
                 images.map(({ src, name, to }, i) => (
