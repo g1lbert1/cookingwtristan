@@ -6,7 +6,7 @@ import { PROFILE_ENABLED, WHAT_CAN_I_MAKE_ENABLED } from "../features";
 import { SwapLabel } from "./Icons";
 
 //Layout, left to right: pause button (home page only) | the cookingwtristan
-//wordmark (home) | What can I make? | Profile. The pause button stops and
+//wordmark (home) | Daily message | What can I make? | Profile. The pause button stops and
 //restarts the home page's drifting photo wall; it is the keyboard- and
 //touch-reachable control for that motion, so it only appears where the wall
 //is. Recipes and About are reached from the home page panel.
@@ -62,6 +62,14 @@ const HomeIcon = () => (
   </svg>
 );
 
+//The daily message button's icon.
+const SunIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
+
 const PersonIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -83,7 +91,7 @@ const PersonIcon = () => (
 //black text, plum with white text on hover. On the profile page itself it
 //gets a ring so the current page is still identifiable.
 const pillClass = ({ isActive }) =>
-  `btn btn-solid ${isActive ? "ring-2 ring-white/50 ring-offset-2 ring-offset-black" : ""}`;
+  `btn btn-solid btn-swap ${isActive ? "ring-2 ring-white/50 ring-offset-2 ring-offset-black" : ""}`;
 
 //Outlined pill for the secondary destination; filled while on that page.
 const secondaryClass = ({ isActive }) =>
@@ -138,6 +146,9 @@ const Navigation = () => {
             className="btn btn-solid btn-swap font-display text-base leading-5"
           >
             <SwapLabel icon={<HomeIcon />}>cookingwtristan</SwapLabel>
+          </NavLink>
+          <NavLink to="/daily-message" className={pillClass} aria-label="Daily message">
+            <SwapLabel icon={<SunIcon />} labelClassName="hidden sm:inline">Daily message</SwapLabel>
           </NavLink>
         </div>
 

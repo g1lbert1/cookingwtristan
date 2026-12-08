@@ -34,10 +34,11 @@ export const PlusIcon = ({ className = "h-4 w-4" }) => (
 //left, the label moves into its place and the arrow slides in after it; the
 //button keeps its width because the arrow takes exactly the room the icon
 //gave up.
-export const SwapLabel = ({ icon, children }) => (
+//labelClassName lets a button drop its label on small screens (icon only).
+export const SwapLabel = ({ icon, children, labelClassName = "" }) => (
   <>
     <span className="swap-icon">{icon}</span>
-    <span className="swap-label">{children}</span>
+    <span className={`swap-label ${labelClassName}`}>{children}</span>
     <ArrowRightIcon className="swap-arrow h-4 w-4" />
   </>
 );

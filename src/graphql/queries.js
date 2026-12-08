@@ -169,3 +169,13 @@ export const GET_RECIPE_BY_SLUG = gql`
     }
   }
 `;
+
+//The site's one daily message, for anyone. Null when none is set.
+export const GET_DAILY_MESSAGE = gql`
+  query GetDailyMessage {
+    dailyMessage {
+      text
+      updatedAt
+    }
+  }
+`;
