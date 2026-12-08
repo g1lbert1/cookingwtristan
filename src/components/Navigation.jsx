@@ -62,11 +62,11 @@ const HomeIcon = () => (
   </svg>
 );
 
-//A dark disc with a tilted ring: the black hole on the daily message page.
-const BlackHoleIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
-    <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />
-    <ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-20 12 12)" />
+//The daily message button's icon.
+const SunIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
   </svg>
 );
 
@@ -148,7 +148,7 @@ const Navigation = () => {
             <SwapLabel icon={<HomeIcon />}>cookingwtristan</SwapLabel>
           </NavLink>
           <NavLink to="/daily-message" className={pillClass} aria-label="Daily message">
-            <SwapLabel icon={<BlackHoleIcon />} labelClassName="hidden sm:inline">Daily message</SwapLabel>
+            <SwapLabel icon={<SunIcon />} labelClassName="hidden sm:inline">Daily message</SwapLabel>
           </NavLink>
         </div>
 

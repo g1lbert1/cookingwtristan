@@ -444,6 +444,10 @@ const GradientASCII = ({
   lightMode = false,
   fontFamily = DEFAULT_FONT,
   dpr,
+  //Added for this site: draw at most this many times a second (0 = every
+  //frame the screen offers). The drawing is slow-moving, so a cap costs
+  //little to the eye and a lot less work.
+  maxFps = 0,
   className = '',
   style,
   ...rest
@@ -475,7 +479,8 @@ const GradientASCII = ({
     intro,
     lightMode,
     fontFamily: fontFamily || DEFAULT_FONT,
-    dpr
+    dpr,
+    maxFps: Math.max(0, maxFps)
   };
   const settingsRef = useRef(settings);
   //Supplied component, kept as written: the draw loop reads the latest props
@@ -758,6 +763,12 @@ const GradientASCII = ({
         ready = true;
       }
       const s = settingsRef.current;
+      //Frame cap (added): not time to draw yet, so wait for the next frame.
+      //The 2ms of slack keeps a 60-a-second cap from skipping on a 60Hz screen.
+      if (s.maxFps && last && now - last < 1000 / s.maxFps - 2) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
       if (!reduce) {

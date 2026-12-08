@@ -15,19 +15,39 @@ import Seo from "../components/Seo";
 //This page loads on its own (see App.jsx) so the WebGL drawing code is only
 //downloaded by visitors who come here.
 
+//Whether this browser is drawing WebGL on the processor instead of a
+//graphics card (graphics acceleration switched off, or no usable card). The
+//black hole is cheap for a graphics card and heavy without one, so those
+//visitors get a lighter version. Unknown counts as "has a card".
+const drawsOnProcessor = () => {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|basic render|llvmpipe|software/i.test(String(renderer));
+  } catch {
+    return false;
+  }
+};
+
+//Full: with the glow, up to 60 drawings a second (a 120Hz screen gains
+//nothing from more). Light: no glow pass and 30 a second. The glow is what
+//costs the most without a graphics card; measured that way on a 896x522
+//drawing, full quality managed about 37 frames a second with 50ms stalls,
+//light holds 60 with none. The characters stay just as sharp.
+const FULL = { maxFps: 60 };
+const LIGHT = { maxFps: 30, glow: 0 };
+
 //Mirrors DAILY_MESSAGE_MAX in the API's helpers.js.
 const MAX_LENGTH = 500;
 
 //The site purple at the faint edge of the glow, rising to near-white at the
 //rim of the hole.
 const HOLE_COLORS = ["#67009e", "#b45cf0", "#f4eaff"];
-
-const formatDate = (iso) => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? null
-    : date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-};
+//Roboto Mono for the characters the hole is drawn in, the same face as the
+//message under it. Loaded from Google Fonts in index.html.
+const HOLE_FONT = '"Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 //Admin only. Starts from the current message; saving an empty box removes it.
 const MessageEditor = ({ current }) => {
@@ -98,8 +118,8 @@ const MessageEditor = ({ current }) => {
 const DailyMessage = () => {
   const { data, loading, error } = useQuery(GET_DAILY_MESSAGE, { fetchPolicy: "cache-and-network" });
   const { isAdmin } = useMe();
+  const [quality] = useState(() => (drawsOnProcessor() ? LIGHT : FULL));
   const message = data?.dailyMessage ?? null;
-  const date = message ? formatDate(message.updatedAt) : null;
   //The first answer can take a while when the API has been idle.
   const waiting = loading && !data;
 
@@ -109,8 +129,8 @@ const DailyMessage = () => {
       <h1 className="sr-only">Daily message</h1>
 
       {/* The drawing fills whatever box it is given, so the box sets the size. */}
-      <div className="h-[min(58vh,34rem)] min-h-72 w-full">
-        <GradientASCII shape="eclipse" colors={HOLE_COLORS} />
+      <div className="h-[min(58vh,34rem)] min-h-72 w-full max-w-4xl">
+        <GradientASCII shape="eclipse" colors={HOLE_COLORS} fontFamily={HOLE_FONT} {...quality} />
       </div>
 
       <section aria-live="polite" className="-mt-2 w-full max-w-2xl">
@@ -119,12 +139,9 @@ const DailyMessage = () => {
         ) : error && !data ? (
           <p role="alert" className="text-red-300">Couldn&rsquo;t load the message. Try again in a moment.</p>
         ) : message ? (
-          <>
-            <p className="font-display whitespace-pre-line text-balance break-words text-3xl leading-tight tracking-tight text-white sm:text-4xl">
-              {message.text}
-            </p>
-            {date && <p className="mt-4 text-sm text-white/60">{date}</p>}
-          </>
+          <p className="whitespace-pre-line text-balance break-words font-mono text-2xl font-medium leading-snug text-white sm:text-3xl">
+            {message.text}
+          </p>
         ) : (
           <p className="text-white/60">No message yet. Check back soon.</p>
         )}

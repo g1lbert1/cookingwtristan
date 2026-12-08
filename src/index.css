@@ -7,6 +7,8 @@
   --color-plum: #67009e;
   --font-sans: 'Roboto', 'Roboto Fallback', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --font-display: var(--font-sans);
+  /* Roboto Mono (Google Fonts, index.html): the daily message page only. */
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Metric-matched stand-in for Roboto. If Google Fonts is slow, blocked or
