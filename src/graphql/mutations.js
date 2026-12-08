@@ -155,3 +155,14 @@ export const MATCH_PANTRY = gql`
     }
   }
 `;
+
+//Admins only (the server checks). An empty text removes the message and
+//returns null.
+export const SET_DAILY_MESSAGE = gql`
+  mutation SetDailyMessage($text: String!) {
+    setDailyMessage(text: $text) {
+      text
+      updatedAt
+    }
+  }
+`;

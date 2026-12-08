@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Routes, Route, Outlet, Navigate, useParams } from 'react-router-dom';
 import { withAuthenticationRequired } from '@auth0/auth0-react';
 import NavBar from './components/Navigation';
@@ -21,6 +22,9 @@ import { PROFILE_ENABLED, WHAT_CAN_I_MAKE_ENABLED } from './features';
 const ProtectedCreateRecipe = withAuthenticationRequired(CreateRecipe);
 const ProtectedEditRecipe = withAuthenticationRequired(EditRecipe);
 const ProtectedProfile = withAuthenticationRequired(Profile);
+//Loaded on demand: the page brings a WebGL drawing with it that no other
+//page needs.
+const DailyMessage = lazy(() => import('./pages/DailyMessage'));
 //Every check costs a model call, so the page is for signed-in users.
 const ProtectedWhatCanIMake = withAuthenticationRequired(WhatCanIMake);
 
@@ -60,6 +64,7 @@ const App = () => {
             <Route path="/u/:username" element={<PublicProfile />} />
             <Route path="/what-can-i-make" element={WHAT_CAN_I_MAKE_ENABLED ? <ProtectedWhatCanIMake /> : <Navigate to="/" replace />} />
             <Route path="/about" element={<About />} />
+            <Route path="/daily-message" element={<Suspense fallback={null}><DailyMessage /></Suspense>} />
             <Route path="/admin/createRecipe" element={<Navigate to="/recipes/new" replace />} />
             <Route path="/admin/editRecipe/:slug" element={<LegacyEditRedirect />} />
           </Route>
