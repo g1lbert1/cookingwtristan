@@ -6,7 +6,7 @@
 //back to the static defaults in index.html.
 
 export const SITE_NAME = "Cooking with Tristan";
-const DEFAULT_DESCRIPTION = "Recipes I actually cook, with photos and step-by-step instructions.";
+const DEFAULT_DESCRIPTION = "An awesome cooking blog by an awesome guy. Check out some cool cooking content!";
 
 export default function Seo({ title, description = DEFAULT_DESCRIPTION, image, noindex = false }) {
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;

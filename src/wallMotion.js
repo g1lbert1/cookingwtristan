@@ -34,3 +34,14 @@ export const setWallPaused = (next) => {
 };
 
 export const useWallPaused = () => useSyncExternalStore(subscribe, () => paused);
+
+//Whether the photo wall is shown at all. Phone-sized screens (under 640px
+//wide, Tailwind's sm) get the plain black page: the wall and its pause
+//button are not rendered there, so none of its photos are downloaded.
+const WIDE = "(min-width: 640px)";
+const subscribeWide = (listener) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+};
+export const useWallShown = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches);

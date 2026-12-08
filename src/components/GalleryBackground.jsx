@@ -15,8 +15,8 @@ import { useWallPaused } from "../wallMotion";
 //Every column shows PER_COLUMN photos, starting STRIDE further into the list
 //than the column before it, so neighbours never line up on the same photo
 //and one set is always taller than the viewport (a shorter set would leave a
-//hole at the loop point). Phones show the first four columns; six would make
-//the photos thumbnail-sized.
+//hole at the loop point). Phone-sized screens do not get the wall at all:
+//the landing page leaves it out under 640px (useWallShown in wallMotion.js).
 //
 //Every photo is a link to its own page, set per photo in galleryImages.js
 //(all the recipes page until their recipes are posted). With a mouse,
@@ -261,7 +261,7 @@ const GalleryBackground = () => {
     <div ref={wallRef} className="gallery-wall absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="flex h-full w-full gap-3 px-3">
         {columns.map((images, c) => (
-          <div key={c} className={`gallery-col min-w-0 flex-1 ${c >= 4 ? "hidden sm:block" : ""}`}>
+          <div key={c} className="gallery-col min-w-0 flex-1">
             <div
               className="gallery-track flex flex-col"
               style={{ transform: offset(c, 0) }}
