@@ -184,18 +184,12 @@ button:not(:disabled) {
   }
 }
 
-/* Landing page photo wall. Each column holds two copies of its images, so
-   moving by 50% of the column height lands exactly on the second copy. */
-@keyframes gallery-up {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-50%); }
+/* Landing page photo wall. The drift itself is driven from
+   GalleryBackground.jsx, which writes each column's transform every frame;
+   the hint keeps each column on its own layer so that costs no repaint. */
+.gallery-track {
+  will-change: transform;
 }
-@keyframes gallery-down {
-  from { transform: translateY(-50%); }
-  to   { transform: translateY(0); }
-}
-.gallery-scroll-up   { animation: gallery-up 60s linear infinite; }
-.gallery-scroll-down { animation: gallery-down 60s linear infinite; }
 
 /* Hovering a photo: it grows, and the photos above and below and the
    columns either side slide out of its way. All transforms, so the column keeps its height and the loop its
@@ -318,8 +312,6 @@ button:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery-scroll-up,
-  .gallery-scroll-down { animation: none; }
   /* The bubble still names the dish, without the pop or the typing. */
   .gallery-bubble {
     scale: 1;
