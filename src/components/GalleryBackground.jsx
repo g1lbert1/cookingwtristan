@@ -199,7 +199,9 @@ const useWallMotion = (wallRef, paused) => {
     let current = null;
     let settle = 0;
     const sync = () => {
-      const link = canHover.matches ? wall.querySelector(".gallery-tile a:hover") : null;
+      const link = canHover.matches && !wall.hasAttribute("data-dismissed")
+        ? wall.querySelector(".gallery-tile a:hover")
+        : null;
       if (link === current) return;
       current = link;
       clearTimeout(settle);
@@ -220,10 +222,38 @@ const useWallMotion = (wallRef, paused) => {
     const onRun = (event) => {
       if (event.propertyName === "transform" && event.target.tagName === "A") sync();
     };
+    //Escape puts a grown photo (and its bubble, and the doors it pushed)
+    //back without the mouse having to move, and the wall drifts on. It
+    //stays that way until the pointer has moved a little, then hovering
+    //works as before. index.css does the visual half through data-dismissed.
+    const DISMISS_TRAVEL = 48;
+    const pointer = { x: 0, y: 0 };
+    let dismissedAt = null;
+    const onMove = (event) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      if (!dismissedAt) return;
+      if (Math.hypot(pointer.x - dismissedAt.x, pointer.y - dismissedAt.y) < DISMISS_TRAVEL) return;
+      dismissedAt = null;
+      wall.removeAttribute("data-dismissed");
+      sync();
+    };
+    const onKey = (event) => {
+      if (event.key !== "Escape" || !current) return;
+      dismissedAt = { ...pointer };
+      wall.setAttribute("data-dismissed", "");
+      sync();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("keydown", onKey);
+
     wall.addEventListener("pointerover", sync);
     wall.addEventListener("pointerout", sync);
     wall.addEventListener("transitionrun", onRun);
     return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("keydown", onKey);
+      wall.removeAttribute("data-dismissed");
       cancelAnimationFrame(raf);
       reduced.removeEventListener("change", retarget);
       clearTimeout(settle);

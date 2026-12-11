@@ -3,7 +3,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useWallPaused, useWallShown, setWallPaused } from "../wallMotion";
 import { PROFILE_ENABLED, WHAT_CAN_I_MAKE_ENABLED } from "../features";
-import { SwapLabel } from "./Icons";
+import { PauseIcon, PlayIcon, SwapLabel } from "./Icons";
 
 //Layout, left to right: pause button (home page only) | the cookingwtristan
 //wordmark (home) | Daily message | What can I make? | Profile. The pause button stops and
@@ -16,6 +16,9 @@ import { SwapLabel } from "./Icons";
 //Profile there again and log out from the profile page.
 //"What can I make?" needs a login too; the route handles that. It is
 //switched off in src/features.js for now, so the button is not shown.
+//Under 375px the bar would not fit (a 320px-wide screen is the WCAG reflow
+//size), so Log in / Log out drop to their icon there and keep their name
+//for screen readers.
 
 const SparkleIcon = () => (
   <svg
@@ -30,19 +33,6 @@ const SparkleIcon = () => (
   >
     <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
     <circle cx="12" cy="12" r="3" />
-  </svg>
-);
-
-const PauseIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <rect x="6" y="5" width="4" height="14" rx="1" />
-    <rect x="14" y="5" width="4" height="14" rx="1" />
-  </svg>
-);
-
-const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
   </svg>
 );
 
@@ -125,7 +115,7 @@ const Navigation = () => {
   return (
     <header className="sticky top-0 z-10 border-b border-white/10 bg-black">
       <nav
-        className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3"
+        className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 max-[374px]:px-3"
         aria-label="Main"
       >
         <div className="flex items-center gap-2">
@@ -165,8 +155,8 @@ const Navigation = () => {
               Profile
             </NavLink>
           ) : isAuthenticated ? (
-            <button type="button" onClick={logout} className="btn btn-solid btn-swap">
-              <SwapLabel icon={<PersonIcon />}>Log out</SwapLabel>
+            <button type="button" onClick={logout} className="btn btn-solid btn-swap" aria-label="Log out">
+              <SwapLabel icon={<PersonIcon />} labelClassName="max-[374px]:hidden">Log out</SwapLabel>
             </button>
           ) : (
             <button
@@ -174,8 +164,9 @@ const Navigation = () => {
               onClick={login}
               disabled={isLoading}
               className="btn btn-solid btn-swap"
+              aria-label="Log in"
             >
-              <SwapLabel icon={<PersonIcon />}>Log in</SwapLabel>
+              <SwapLabel icon={<PersonIcon />} labelClassName="max-[374px]:hidden">Log in</SwapLabel>
             </button>
           )}
         </div>

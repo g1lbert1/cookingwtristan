@@ -29,6 +29,21 @@ export const PlusIcon = ({ className = "h-4 w-4" }) => (
   </svg>
 );
 
+//Pause and play, for the buttons that stop the site's two moving pieces (the
+//home page photo wall and the daily message drawing).
+export const PauseIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+    <rect x="6" y="5" width="4" height="14" rx="1" />
+    <rect x="14" y="5" width="4" height="14" rx="1" />
+  </svg>
+);
+
+export const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
+  </svg>
+);
+
 //What goes inside a .btn-swap button (index.css): its icon, its label, and
 //an arrow waiting off the right edge. On hover the icon slides out to the
 //left, the label moves into its place and the arrow slides in after it; the

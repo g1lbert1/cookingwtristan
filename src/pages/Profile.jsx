@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
@@ -9,6 +9,7 @@ import { RecipeGrid } from "../components/RecipeCard";
 import Seo from "../components/Seo";
 import { FAVORITES_ENABLED } from "../features";
 import { USERNAME_MAX, profilePath, usernameShapeProblem } from "../usernameRules";
+import { onTabListKeyDown } from "../tabs";
 
 //The Favorites tab is hidden while favorites are switched off (src/features.js).
 const TABS = [
@@ -44,7 +45,7 @@ const RecipeTabs = () => {
   return (
     <section className="mt-12" aria-labelledby="profile-recipes-heading">
       <h2 id="profile-recipes-heading" className="sr-only">Your recipes</h2>
-      <div role="tablist" aria-label="Your recipes" className="flex flex-wrap gap-1 border-b border-white/15">
+      <div role="tablist" aria-label="Your recipes" onKeyDown={onTabListKeyDown} className="flex flex-wrap gap-1 border-b border-white/15">
         {TABS.map((t) => {
           const selected = t.key === active;
           const count = data?.me?.[t.key]?.length;
@@ -56,6 +57,7 @@ const RecipeTabs = () => {
               type="button"
               aria-selected={selected}
               aria-controls="profile-tabpanel"
+              tabIndex={selected ? 0 : -1}
               onClick={() => setActive(t.key)}
               className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
                 selected
@@ -81,7 +83,7 @@ const RecipeTabs = () => {
         aria-busy={loading && !data}
         className="mt-6"
       >
-        {loading && !data && <p className="text-white/60">Loading your recipes...</p>}
+        {loading && !data && <p role="status" className="text-white/60">Loading your recipes...</p>}
         {error && (
           <div role="alert" className="alert-error">
             <p className="font-medium">Couldn't load your recipes.</p>
@@ -108,7 +110,7 @@ const RecipeTabs = () => {
 //Shown while `me` is still on its way, so the page keeps its shape and the
 //recipe tabs below can start loading at the same time.
 const HeaderSkeleton = () => (
-  <div className="flex animate-pulse items-center gap-5" aria-hidden="true">
+  <div className="flex animate-pulse items-center gap-5 motion-reduce:animate-none" aria-hidden="true">
     <div className="h-20 w-20 shrink-0 rounded-full bg-white/10" />
     <div className="flex-1 space-y-3">
       <div className="h-8 w-48 max-w-full rounded bg-white/10" />
@@ -222,17 +224,17 @@ const UsernameEditor = ({ me, onDone }) => {
       </div>
       <p id="profile-username-hint" className="mt-2 min-h-5 text-sm" aria-live="polite">
         {error ? (
-          <span role="alert" className="text-red-300">{error}</span>
+          <span role="alert" className="text-red-200">{error}</span>
         ) : unchanged ? (
-          <span className="text-white/50">3 to 30 letters, numbers, underscores or hyphens.</span>
+          <span className="text-white/80">3 to 30 letters, numbers, underscores or hyphens.</span>
         ) : pending ? (
-          <span className="text-white/50">Checking...</span>
+          <span className="text-white/80">Checking...</span>
         ) : check?.available === false ? (
-          <span className="text-red-300">{check.message}</span>
+          <span className="text-red-200">{check.message}</span>
         ) : check?.available ? (
           <span className="text-emerald-300">{check.message ?? `${name} is available.`}</span>
         ) : (
-          <span className="text-white/50">3 to 30 letters, numbers, underscores or hyphens.</span>
+          <span className="text-white/80">3 to 30 letters, numbers, underscores or hyphens.</span>
         )}
       </p>
     </form>
@@ -248,6 +250,14 @@ const Profile = () => {
   const { data, loading, error } = useQuery(GET_ME);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState(null);
+  //Closing the rename form puts keyboard focus back on the Edit button it
+  //replaced, rather than dropping it.
+  const editButtonRef = useRef(null);
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (!editing && wasEditing.current) editButtonRef.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
 
   const logout = () =>
     auth0Logout({ logoutParams: { returnTo: window.location.origin } });
@@ -311,6 +321,7 @@ const Profile = () => {
                       {me.username}
                     </h1>
                     <button
+                      ref={editButtonRef}
                       type="button"
                       onClick={() => { setNotice(null); setEditing(true); }}
                       className="btn btn-secondary btn-sm"
@@ -322,7 +333,7 @@ const Profile = () => {
                   </div>
                 )}
                 <p className="mt-2 truncate text-white/70">{me.email}</p>
-                <p className="mt-1 text-sm text-white/60">
+                <p className="mt-1 text-sm text-white/80">
                   <span className="capitalize">{me.role}</span>
                   {" · "}
                   <Link to={profilePath(me.username)} className="underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-white">

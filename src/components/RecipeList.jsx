@@ -6,7 +6,7 @@ import { RecipeGrid } from "./RecipeCard";
 const RecipeList = () => {
   const { data, loading, error, refetch } = useQuery(GET_RECIPES);
 
-  if (loading) return <p className="text-white/60">Loading recipes...</p>;
+  if (loading) return <p role="status" className="text-white/60">Loading recipes...</p>;
 
   if (error) {
     return (

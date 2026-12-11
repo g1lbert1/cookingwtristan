@@ -18,7 +18,7 @@ import { PROFILE_ENABLED } from "../features";
 //moves to the canonical URL for the current name.
 
 const HeaderSkeleton = () => (
-  <div className="flex animate-pulse items-center gap-5" aria-hidden="true">
+  <div className="flex animate-pulse items-center gap-5 motion-reduce:animate-none" aria-hidden="true">
     <div className="h-20 w-20 shrink-0 rounded-full bg-white/10" />
     <div className="flex-1 space-y-3">
       <div className="h-8 w-48 max-w-full rounded bg-white/10" />
@@ -107,7 +107,7 @@ const PublicProfile = () => {
                 {count} {count === 1 ? "recipe" : "recipes"}
               </p>
               {isMe && (
-                <p className="mt-1 text-sm text-white/60">
+                <p className="mt-1 text-sm text-white/80">
                   This is how others see you.
                   {PROFILE_ENABLED && (
                     <>

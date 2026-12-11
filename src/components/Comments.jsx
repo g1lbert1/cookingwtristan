@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useLocation } from "react-router-dom";
 import { useMutation, useQuery } from "@apollo/client/react";
@@ -44,10 +44,19 @@ const Avatar = ({ author }) =>
     </div>
   );
 
-//Two-step delete, inline, matching DeleteRecipeButton.
+//Two-step delete, inline, matching DeleteRecipeButton (including where
+//keyboard focus goes when the buttons swap).
 const DeleteCommentButton = ({ comment, recipe }) => {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState(null);
+  const triggerRef = useRef(null);
+  const cancelRef = useRef(null);
+  const wasConfirming = useRef(false);
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+    else if (wasConfirming.current) triggerRef.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
   const [deleteComment, { loading }] = useMutation(DELETE_COMMENT, {
     variables: { _id: comment._id },
     update(cache) {
@@ -68,6 +77,9 @@ const DeleteCommentButton = ({ comment, recipe }) => {
     setError(null);
     try {
       await deleteComment();
+      //The comment and these buttons are gone now. Focus goes to the thread's
+      //heading, which also reads out the new count, rather than being dropped.
+      document.getElementById("comments-heading")?.focus();
     } catch (err) {
       setError(getErrorMessage(err));
       setConfirming(false);
@@ -77,7 +89,7 @@ const DeleteCommentButton = ({ comment, recipe }) => {
   if (!confirming) {
     return (
       <span className="flex flex-col items-end">
-        <button type="button" onClick={() => setConfirming(true)} className="text-xs text-white/60 hover:text-white hover:underline">
+        <button ref={triggerRef} type="button" onClick={() => setConfirming(true)} aria-label="Delete comment" className="min-h-6 text-xs text-white/60 hover:text-white hover:underline">
           Delete
         </button>
         {error && <span role="alert" className="mt-1 text-xs text-red-300">{error}</span>}
@@ -85,16 +97,16 @@ const DeleteCommentButton = ({ comment, recipe }) => {
     );
   }
   return (
-    <span className="flex items-center gap-2 text-xs">
+    <span role="group" aria-label="Delete this comment?" className="flex items-center gap-2 text-xs">
       <button
         type="button"
         onClick={confirm}
         disabled={loading}
-        className="btn btn-danger rounded px-2 py-0.5 text-xs"
+        className="btn btn-danger min-h-6 rounded px-2 py-0.5 text-xs"
       >
         {loading ? "Deleting..." : "Yes, delete"}
       </button>
-      <button type="button" onClick={() => setConfirming(false)} disabled={loading} className="text-white/70 hover:text-white">
+      <button ref={cancelRef} type="button" onClick={() => setConfirming(false)} disabled={loading} className="min-h-6 rounded px-1 text-white/70 hover:text-white">
         Cancel
       </button>
     </span>
@@ -189,11 +201,11 @@ export default function Comments({ recipe }) {
 
   return (
     <section id="comments" className="mt-16 max-w-3xl border-t border-white/15 pt-10" aria-labelledby="comments-heading">
-      <h2 id="comments-heading" className="font-display text-3xl">
+      <h2 id="comments-heading" tabIndex={-1} className="font-display text-3xl">
         {count} {count === 1 ? "comment" : "comments"}
       </h2>
 
-      {loading && !data && <p className="mt-4 text-white/60">Loading comments...</p>}
+      {loading && !data && <p role="status" className="mt-4 text-white/60">Loading comments...</p>}
       {error && (
         <p role="alert" className="mt-4 text-sm text-red-300">
           Couldn't load comments: {getErrorMessage(error)}{" "}
