@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { DELETE_RECIPE } from "../graphql/mutations";
 import { getErrorMessage } from "../graphql/errors";
@@ -6,6 +6,10 @@ import { getErrorMessage } from "../graphql/errors";
 //Two-step delete rendered inline, so no window.confirm() dialog. On success
 //the recipe is evicted from the Apollo cache, which drops it from any list
 //already on screen without a refetch.
+//
+//Keyboard focus follows the swap: opening the question lands on Cancel (the
+//safe answer), and cancelling goes back to the Delete button, so focus is
+//never dropped when one set of buttons replaces the other.
 //
 //Light tone sits on the white recipe cards; dark tone on the black edit page.
 const toneClass = {
@@ -17,6 +21,16 @@ export default function DeleteRecipeButton({ recipe, onDeleted, tone = "dark" })
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState(null);
   const classes = toneClass[tone];
+  const questionId = useId();
+  const triggerRef = useRef(null);
+  const cancelRef = useRef(null);
+  const wasConfirming = useRef(false);
+
+  useEffect(() => {
+    if (confirming) cancelRef.current?.focus();
+    else if (wasConfirming.current) triggerRef.current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
 
   const [deleteRecipe, { loading }] = useMutation(DELETE_RECIPE, {
     update(cache) {
@@ -38,9 +52,10 @@ export default function DeleteRecipeButton({ recipe, onDeleted, tone = "dark" })
   if (!confirming) {
     return (
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setConfirming(true)}
-        className={`text-sm font-medium hover:underline ${classes.trigger}`}
+        className={`min-h-6 text-sm font-medium hover:underline ${classes.trigger}`}
       >
         Delete
       </button>
@@ -48,12 +63,13 @@ export default function DeleteRecipeButton({ recipe, onDeleted, tone = "dark" })
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-2 text-sm">
-      <span className={classes.text}>Delete "{recipe.title}"?</span>
+    <span role="group" aria-labelledby={questionId} className="flex flex-wrap items-center gap-2 text-sm">
+      <span id={questionId} className={classes.text}>Delete "{recipe.title}"?</span>
       <button type="button" onClick={confirm} disabled={loading} className="btn btn-danger btn-sm">
         {loading ? "Deleting..." : "Yes, delete"}
       </button>
       <button
+        ref={cancelRef}
         type="button"
         onClick={() => setConfirming(false)}
         disabled={loading}

@@ -86,8 +86,8 @@ const Shell = ({ children, style }) => (
 /* ---------- the pieces every layout is built from ---------- */
 
 const TopNav = ({ recipe, canEdit }) => (
-  <nav className="mb-6 flex items-center justify-between text-sm">
-    <Link to="/recipes" className="inline-flex items-center gap-1.5 text-white/70 transition-colors hover:text-white">
+  <nav aria-label="Recipe" className="mb-6 flex items-center justify-between text-sm">
+    <Link to="/recipes" className="inline-flex min-h-6 items-center gap-1.5 text-white/70 transition-colors hover:text-white">
       <ArrowLeftIcon />
       All recipes
     </Link>
@@ -124,7 +124,7 @@ const Meta = ({ recipe, className = "mt-5" }) => (
     <li>{recipe.ingredients.length} {recipe.ingredients.length === 1 ? "ingredient" : "ingredients"}</li>
     <li>{recipe.instructions.length} {recipe.instructions.length === 1 ? "step" : "steps"}</li>
     <li>
-      <a href="#comments" className="hover:text-white">
+      <a href="#comments" className="underline decoration-white/50 underline-offset-4 hover:text-white hover:decoration-white">
         {recipe.commentCount} {recipe.commentCount === 1 ? "comment" : "comments"}
       </a>
     </li>
@@ -181,7 +181,7 @@ const Ingredients = ({ recipe, columns = false, className = "" }) => (
             )}
             <span>
               {ing.name}
-              {ing.notes && <span className="text-white/60">, {ing.notes}</span>}
+              {ing.notes && <span className="text-white/80">, {ing.notes}</span>}
             </span>
           </li>
         );
@@ -334,7 +334,7 @@ const Recipe = () => {
   if (loading) {
     return (
       <Shell>
-        <p className="text-white/70">Loading recipe...</p>
+        <p role="status" className="text-white/70">Loading recipe...</p>
       </Shell>
     );
   }
@@ -342,6 +342,7 @@ const Recipe = () => {
   if (error) {
     return (
       <Shell>
+        <Seo title={isNotFound(error) ? "Recipe not found" : "Recipe"} noindex />
         <h1 className="text-3xl font-bold">
           {isNotFound(error) ? "Recipe not found" : "Couldn't load this recipe"}
         </h1>

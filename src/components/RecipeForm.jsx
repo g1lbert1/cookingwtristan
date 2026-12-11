@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { getErrorMessage } from "../graphql/errors";
 import ImageUpload from "./ImageUpload";
 import GalleryUpload from "./GalleryUpload";
@@ -13,6 +13,7 @@ import {
   hasPageSettings,
 } from "./recipeFormState";
 import { ACCENTS, LAYOUTS, STORY_MAX } from "../recipeOptions";
+import { onTabListKeyDown } from "../tabs";
 
 //Shared by the create and edit pages. The page owns the mutation: onSubmit
 //receives a ready-to-send RecipeInput and returns a success message, or
@@ -25,6 +26,7 @@ import { ACCENTS, LAYOUTS, STORY_MAX } from "../recipeOptions";
 const inputClass = "field";
 const smallButtonClass = "btn btn-secondary btn-sm";
 const labelClass = "mb-1 block text-sm font-medium text-white/80";
+const requiredMark = <span className="font-normal text-white/60">(required)</span>;
 
 const ChevronIcon = ({ className = "" }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 ${className}`} aria-hidden="true">
@@ -79,6 +81,11 @@ export default function RecipeForm({
   const [extrasOpen] = useState(() => hasPageSettings(recipe));
   const [storyTab, setStoryTab] = useState("write"); // "write" | "preview"
 
+  //Removing a row takes its Remove button with it; focus goes to the list's
+  //Add button so a keyboard user is not sent back to the top of the page.
+  const addIngredientRef = useRef(null);
+  const addInstructionRef = useRef(null);
+
   const setField = (field, value) => setRecipe({ ...recipe, [field]: value });
 
   const updateIngredient = (index, field, value) => {
@@ -88,8 +95,10 @@ export default function RecipeForm({
   };
   const addIngredient = () =>
     setField("ingredients", [...recipe.ingredients, emptyIngredient()]);
-  const removeIngredient = (index) =>
+  const removeIngredient = (index) => {
     setField("ingredients", recipe.ingredients.filter((_, i) => i !== index));
+    addIngredientRef.current?.focus();
+  };
 
   const updateInstruction = (index, value) => {
     const updated = [...recipe.instructions];
@@ -97,8 +106,10 @@ export default function RecipeForm({
     setField("instructions", updated);
   };
   const addInstruction = () => setField("instructions", [...recipe.instructions, ""]);
-  const removeInstruction = (index) =>
+  const removeInstruction = (index) => {
     setField("instructions", recipe.instructions.filter((_, i) => i !== index));
+    addInstructionRef.current?.focus();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -120,9 +131,10 @@ export default function RecipeForm({
   return (
     <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
       <div>
-        <label htmlFor="recipe-title" className={labelClass}>Title</label>
+        <label htmlFor="recipe-title" className={labelClass}>Title {requiredMark}</label>
         <input
           id="recipe-title"
+          required
           className={inputClass}
           placeholder="e.g. Garlic butter pasta"
           value={recipe.title}
@@ -131,9 +143,10 @@ export default function RecipeForm({
       </div>
 
       <div>
-        <label htmlFor="recipe-prep" className={labelClass}>Prep time (minutes)</label>
+        <label htmlFor="recipe-prep" className={labelClass}>Prep time (minutes) {requiredMark}</label>
         <input
           id="recipe-prep"
+          required
           className={inputClass}
           type="number"
           min="0"
@@ -209,13 +222,14 @@ export default function RecipeForm({
                 className={smallButtonClass}
                 onClick={() => removeIngredient(index)}
                 disabled={recipe.ingredients.length === 1}
+                aria-label={`Remove ingredient ${index + 1}`}
               >
                 Remove
               </button>
             </div>
           ))}
         </div>
-        <button type="button" className={`${smallButtonClass} mt-3`} onClick={addIngredient}>
+        <button ref={addIngredientRef} type="button" className={`${smallButtonClass} mt-3`} onClick={addIngredient}>
           + Add ingredient
         </button>
       </fieldset>
@@ -238,13 +252,14 @@ export default function RecipeForm({
                 className={`${smallButtonClass} self-start`}
                 onClick={() => removeInstruction(index)}
                 disabled={recipe.instructions.length === 1}
+                aria-label={`Remove step ${index + 1}`}
               >
                 Remove
               </button>
             </li>
           ))}
         </ol>
-        <button type="button" className={`${smallButtonClass} mt-3`} onClick={addInstruction}>
+        <button ref={addInstructionRef} type="button" className={`${smallButtonClass} mt-3`} onClick={addInstruction}>
           + Add step
         </button>
       </fieldset>
@@ -266,13 +281,16 @@ export default function RecipeForm({
           <div>
             <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
               <label htmlFor="recipe-story" className="block text-sm font-medium text-white/80">Story</label>
-              <div role="tablist" aria-label="Story editor" className="flex gap-1 text-xs">
+              <div role="tablist" aria-label="Story editor" onKeyDown={onTabListKeyDown} className="flex gap-1 text-xs">
                 {["write", "preview"].map((tab) => (
                   <button
                     key={tab}
                     type="button"
                     role="tab"
+                    id={`recipe-story-tab-${tab}`}
                     aria-selected={storyTab === tab}
+                    aria-controls="recipe-story-panel"
+                    tabIndex={storyTab === tab ? 0 : -1}
                     onClick={() => setStoryTab(tab)}
                     className={`rounded-md px-2.5 py-1 font-medium capitalize transition-colors ${
                       storyTab === tab ? "bg-white text-plum" : "text-white/60 hover:text-white"
@@ -283,6 +301,7 @@ export default function RecipeForm({
                 ))}
               </div>
             </div>
+            <div id="recipe-story-panel" role="tabpanel" aria-labelledby={`recipe-story-tab-${storyTab}`}>
             {storyTab === "write" ? (
               <textarea
                 id="recipe-story"
@@ -304,6 +323,7 @@ export default function RecipeForm({
                 )}
               </div>
             )}
+            </div>
             <p className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-white/50">
               <span>Markdown: # heading, **bold**, *italic*, - list, [link](https://…). Plain HTML is not rendered.</span>
               <span className={storyLeft < 500 ? "text-amber-300" : ""}>{storyLeft.toLocaleString()} characters left</span>

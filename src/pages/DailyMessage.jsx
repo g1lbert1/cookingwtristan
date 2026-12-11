@@ -6,11 +6,18 @@ import { getErrorMessage } from "../graphql/errors";
 import { useMe } from "../hooks/useMe";
 import GradientASCII from "../components/GradientASCII";
 import Seo from "../components/Seo";
+import { PauseIcon, PlayIcon } from "../components/Icons";
+import { setWallPaused, useReducedMotion, useWallPaused } from "../wallMotion";
 
 //The daily message page: a black hole drawn in characters, the site's one
 //message underneath it, and (for an admin only) a box at the bottom to
 //change that message. The server decides who is an admin; hiding the box is
 //a courtesy, not the protection.
+//
+//The drawing never stops by itself, so it has a pause button in its corner
+//(WCAG 2.2.2). It shares the home page photo wall's flag: pausing either
+//one holds both. The drawing is already still for visitors who prefer
+//reduced motion, so they get no button.
 //
 //This page loads on its own (see App.jsx) so the WebGL drawing code is only
 //downloaded by visitors who come here.
@@ -119,6 +126,9 @@ const DailyMessage = () => {
   const { data, loading, error } = useQuery(GET_DAILY_MESSAGE, { fetchPolicy: "cache-and-network" });
   const { isAdmin } = useMe();
   const [quality] = useState(() => (drawsOnProcessor() ? LIGHT : FULL));
+  const paused = useWallPaused();
+  const reducedMotion = useReducedMotion();
+  const motionLabel = paused ? "Play animation" : "Pause animation";
   const message = data?.dailyMessage ?? null;
   //The first answer can take a while when the API has been idle.
   const waiting = loading && !data;
@@ -129,8 +139,19 @@ const DailyMessage = () => {
       <h1 className="sr-only">Daily message</h1>
 
       {/* The drawing fills whatever box it is given, so the box sets the size. */}
-      <div className="h-[min(58vh,34rem)] min-h-72 w-full max-w-4xl">
-        <GradientASCII shape="eclipse" colors={HOLE_COLORS} fontFamily={HOLE_FONT} {...quality} />
+      <div className="relative h-[min(58vh,34rem)] min-h-72 w-full max-w-4xl">
+        {!reducedMotion && (
+          <button
+            type="button"
+            onClick={() => setWallPaused(!paused)}
+            className="btn btn-secondary absolute right-0 top-2 z-10 bg-black px-2.5"
+            aria-label={motionLabel}
+            title={motionLabel}
+          >
+            {paused ? <PlayIcon /> : <PauseIcon />}
+          </button>
+        )}
+        <GradientASCII shape="eclipse" colors={HOLE_COLORS} fontFamily={HOLE_FONT} paused={paused} {...quality} />
       </div>
 
       <section aria-live="polite" className="-mt-2 w-full max-w-2xl">

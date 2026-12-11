@@ -30,7 +30,7 @@ export default function EditRecipe() {
     },
   });
 
-  if (loading || meLoading) return <p className="text-white/60">Loading recipe...</p>;
+  if (loading || meLoading) return <p role="status" className="text-white/60">Loading recipe...</p>;
 
   if (error) {
     return (

@@ -448,6 +448,9 @@ const GradientASCII = ({
   //frame the screen offers). The drawing is slow-moving, so a cap costs
   //little to the eye and a lot less work.
   maxFps = 0,
+  //Added for this site: holds the drawing still (the pause button on the
+  //daily message page). Same effect as the visitor preferring reduced motion.
+  paused = false,
   className = '',
   style,
   ...rest
@@ -480,7 +483,8 @@ const GradientASCII = ({
     lightMode,
     fontFamily: fontFamily || DEFAULT_FONT,
     dpr,
-    maxFps: Math.max(0, maxFps)
+    maxFps: Math.max(0, maxFps),
+    paused
   };
   const settingsRef = useRef(settings);
   //Supplied component, kept as written: the draw loop reads the latest props
@@ -621,7 +625,7 @@ const GradientASCII = ({
       gl.uniform1f(u.uCount, atlas.count);
       gl.uniform1f(u.uDensity, s.density);
       gl.uniform1f(u.uOpacity, s.glyphOpacity);
-      gl.uniform1f(u.uFlicker, reduce ? 0 : s.flicker);
+      gl.uniform1f(u.uFlicker, reduce || s.paused ? 0 : s.flicker);
       gl.uniform1f(u.uDepth, s.depthOfField);
       gl.uniform1f(u.uGlyphTime, glyphTime);
       gl.uniform1f(u.uSeedValue, s.variation);
@@ -771,19 +775,19 @@ const GradientASCII = ({
       }
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;
       last = now;
-      if (!reduce) {
+      if (!reduce && !s.paused) {
         time += dt * s.speed * 0.5;
         glyphTime += dt * Math.max(s.speed, 0.15);
       }
       if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
       grainClock += dt;
-      if (!reduce && grainClock > 1 / 24) {
+      if (!reduce && !s.paused && grainClock > 1 / 24) {
         grainClock = 0;
         frameSeed = (frameSeed + 1) % 97;
       }
       updateInput(dt);
       draw();
-      const busy = !reduce || introClock < 1 || clicks.length > 0 || trail.length > 0;
+      const busy = (!reduce && !s.paused) || introClock < 1 || clicks.length > 0 || trail.length > 0;
       if (busy) raf = requestAnimationFrame(frame);
       else last = 0;
     };
@@ -805,7 +809,7 @@ const GradientASCII = ({
     const onPointerMove = event => {
       locate(event);
       const s = settingsRef.current;
-      if (!pointer.inside || !s.mouseInteraction || reduce) return;
+      if (!pointer.inside || !s.mouseInteraction || reduce || s.paused) return;
       const head = trail[0];
       const gap = head ? Math.hypot(pointer.x - head.x, pointer.y - head.y) : Infinity;
       if (gap < TRAIL_STEP) return;
@@ -824,7 +828,7 @@ const GradientASCII = ({
     const onPointerDown = event => {
       locate(event);
       const s = settingsRef.current;
-      if (!pointer.inside || !s.clickEffect || reduce) return;
+      if (!pointer.inside || !s.clickEffect || reduce || s.paused) return;
       clicks.unshift({ x: pointer.x, y: pointer.y, age: 0 });
       if (clicks.length > MAX_CLICKS) clicks.pop();
       wake();

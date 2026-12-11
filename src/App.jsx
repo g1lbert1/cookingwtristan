@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { Routes, Route, Outlet, Navigate, useParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Routes, Route, Outlet, Navigate, useParams, useLocation, useNavigationType } from 'react-router-dom';
 import { withAuthenticationRequired } from '@auth0/auth0-react';
 import NavBar from './components/Navigation';
 import Landing from './pages/Landing';
@@ -43,17 +43,37 @@ const Contained = () => (
   </div>
 );
 
+//Going to another page moves keyboard focus to the main region, so a
+//keyboard or screen-reader user starts at the new page's content instead of
+//being left on the link they pressed (or nowhere, when that link is gone).
+//Redirects and in-place address changes (the edit form after a rename) are
+//left alone: the visitor has not gone anywhere.
+const useFocusMainOnNavigate = () => {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  const mainRef = useRef(null);
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    if (type !== 'REPLACE') mainRef.current?.focus({ preventScroll: true });
+  }, [pathname, type]);
+  return mainRef;
+};
+
 //The profile page and "What can I make?" are behind switches in
 //src/features.js; while one is off its address goes to the home page.
 const App = () => {
   //Warms the Apollo cache once the session is known, so Profile and the
   //per-recipe edit controls all render from cache.
   useMe();
+  const mainRef = useFocusMainOnNavigate();
 
   return(
     <div className="flex min-h-screen flex-col bg-black text-white">
+      <a href="#main" className="skip-link btn btn-solid">Skip to content</a>
       <NavBar />
-      <main className="flex flex-1 flex-col">
+      <main id="main" ref={mainRef} tabIndex={-1} className="flex flex-1 flex-col">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route element={<Contained />}>

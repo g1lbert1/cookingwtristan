@@ -43,6 +43,7 @@ const components = {
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc" className="underline decoration-white/50 underline-offset-4 hover:decoration-white">
       {children}
+      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   ),
   ul: ({ children }) => <ul className="list-disc space-y-1.5 pl-6 text-white/90 marker:text-white/50">{children}</ul>,

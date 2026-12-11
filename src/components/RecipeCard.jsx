@@ -56,7 +56,7 @@ export const RecipeCard = ({ recipe, footer }) => {
           <span className="ml-auto flex items-center gap-4">
             <Link
               to={`/recipes/${recipe.slug}/edit`}
-              className="text-sm font-medium text-black/70 hover:text-black hover:underline"
+              className="inline-flex min-h-6 items-center text-sm font-medium text-black/70 hover:text-black hover:underline"
             >
               Edit
             </Link>

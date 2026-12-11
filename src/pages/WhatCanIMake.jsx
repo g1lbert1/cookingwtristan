@@ -33,7 +33,7 @@ const useRotating = (messages, active) => {
 
 const Busy = ({ message }) => (
   <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white/80">
-    <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" aria-hidden="true" />
+    <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white motion-reduce:animate-none" aria-hidden="true" />
     {message}
   </div>
 );
@@ -53,7 +53,7 @@ const CONFIDENCE_STYLE = {
 };
 
 const Chip = ({ item, onRemove }) => (
-  <li className={`inline-flex items-center gap-1.5 rounded-full border bg-white/5 py-1 pl-3 pr-1.5 text-sm ${CONFIDENCE_STYLE[item.confidence] ?? CONFIDENCE_STYLE.HIGH}`}>
+  <li className={`inline-flex items-center gap-1.5 rounded-full border bg-white/5 py-0.5 pl-3 pr-1 text-sm ${CONFIDENCE_STYLE[item.confidence] ?? CONFIDENCE_STYLE.HIGH}`}>
     <span>
       {item.name}
       {item.quantity && <span className="text-white/50"> · {item.quantity}</span>}
@@ -62,7 +62,7 @@ const Chip = ({ item, onRemove }) => (
     <button
       type="button"
       onClick={() => onRemove(item.name)}
-      className="rounded-full p-0.5 text-white/60 hover:bg-white/15 hover:text-white"
+      className="rounded-full p-1.5 text-white/60 hover:bg-white/15 hover:text-white"
       aria-label={`Remove ${item.name}`}
     >
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden="true">

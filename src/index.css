@@ -30,6 +30,9 @@
 html {
   background-color: #000;
   scrollbar-color: #4a1c6a #000;
+  /* The nav bar is sticky: keep whatever the keyboard or an in-page link
+     scrolls to clear of it (WCAG 2.4.11). */
+  scroll-padding-top: 5rem;
 }
 body {
   background-color: #000;
@@ -50,12 +53,37 @@ select {
 }
 
 /* One focus ring everywhere: white line with a plum halo, so it reads on the
-   black page and on white cards alike. Text fields swap it for a brighter
-   border (below) since a halo around a full-width input is heavy. */
-:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+   black page and on white cards alike. Text fields get it too, with their
+   own edge turned solid white (below). The radio cards in the recipe form
+   hide their input, so the card wears the ring. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+label:has(input.sr-only:focus-visible) {
   outline: 2px solid #fff;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px rgb(103 0 158 / 0.9);
+}
+
+/* The page's main region takes focus after a route change (App.jsx) so
+   keyboard and screen-reader users start at the new page's content. It is
+   not a control, so it shows no ring. The same goes for a heading that
+   takes focus when the thing that had it is removed (Comments.jsx). */
+main:focus,
+h2[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* First tab stop on every page: jumps past the nav bar to the content.
+   Off-screen until it has keyboard focus. */
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 50;
+  transform: translateY(-300%);
+}
+.skip-link:focus {
+  transform: none;
 }
 
 /* Tailwind v4 preflight leaves buttons with the default arrow cursor. Every
@@ -205,7 +233,9 @@ button:not(:disabled) {
   .field {
     width: 100%;
     border-radius: 0.5rem;
-    border: 1px solid rgb(255 255 255 / 0.2);
+    /* 0.45 keeps the field's edge at 3:1 or better against the black page
+       (WCAG 1.4.11); the placeholder below clears 4.5:1. */
+    border: 1px solid rgb(255 255 255 / 0.45);
     background-color: rgb(255 255 255 / 0.06);
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
@@ -213,12 +243,10 @@ button:not(:disabled) {
     color: #fff;
   }
   .field::placeholder {
-    color: rgb(255 255 255 / 0.4);
+    color: rgb(255 255 255 / 0.6);
   }
   .field:focus-visible {
-    outline: none;
-    box-shadow: none;
-    border-color: rgb(255 255 255 / 0.75);
+    border-color: #fff;
   }
 
   .alert-error {
@@ -262,6 +290,18 @@ button:not(:disabled) {
 @media (hover: hover) {
   .gallery-wall {
     --gallery-grow: 1.4;
+  }
+  /* Escape puts a grown photo back without moving the mouse (WCAG 1.4.13);
+     GalleryBackground.jsx sets data-dismissed until the pointer moves on.
+     Everything the hover does scales with --gallery-grow, so 1 undoes it. */
+  .gallery-wall[data-dismissed] {
+    --gallery-grow: 1;
+  }
+  .gallery-wall[data-dismissed] .gallery-tile a:hover {
+    box-shadow: none;
+  }
+  .gallery-wall[data-dismissed] .gallery-tile a + .gallery-bubble {
+    opacity: 0;
   }
   .gallery-tile:has(a:hover) {
     z-index: 1;

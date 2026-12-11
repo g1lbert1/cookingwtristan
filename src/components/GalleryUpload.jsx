@@ -96,7 +96,7 @@ export default function GalleryUpload({
           </li>
         )}
       </ul>
-      <p className="mt-2 text-xs text-white/50">
+      <p className="mt-2 text-xs text-white/50" aria-live="polite">
         {value.length} of {max} {plural(max)}{remaining > 0 && hint ? `. ${hint}` : "."}
       </p>
 

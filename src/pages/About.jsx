@@ -57,7 +57,7 @@ const Tag = ({ children }) => (
   <li className="rounded bg-plum/10 px-2 py-0.5 text-xs font-medium text-plum">{children}</li>
 );
 
-const contactLink = "inline-flex items-center gap-2 text-white/85 transition-colors hover:text-white hover:underline";
+const contactLink = "inline-flex min-h-6 items-center gap-2 text-white/85 transition-colors hover:text-white hover:underline";
 
 const About = () => {
   const { name, tagline, photo, location, links, story, whyThisSite, education, projects } = about;
@@ -83,10 +83,10 @@ const About = () => {
 
       <div className="mt-6 flex flex-wrap gap-2">
         {links.github && (
-          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<GitHubIcon />}>GitHub</SwapLabel></a>
+          <a href={links.github} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<GitHubIcon />}>GitHub<span className="sr-only"> (opens in a new tab)</span></SwapLabel></a>
         )}
         {links.linkedin && (
-          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<LinkedInIcon />}>LinkedIn</SwapLabel></a>
+          <a href={links.linkedin} target="_blank" rel="noreferrer" className="btn btn-solid btn-swap"><SwapLabel icon={<LinkedInIcon />}>LinkedIn<span className="sr-only"> (opens in a new tab)</span></SwapLabel></a>
         )}
       </div>
 
@@ -129,8 +129,8 @@ const About = () => {
                             href={p.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-black/70 hover:text-black hover:underline"
-                            aria-label={`${p.name} on GitHub`}
+                            className="inline-flex min-h-6 shrink-0 items-center gap-1 text-sm font-medium text-black/70 hover:text-black hover:underline"
+                            aria-label={`Code for ${p.name} on GitHub (opens in a new tab)`}
                           >
                             Code <ExternalIcon />
                           </a>
