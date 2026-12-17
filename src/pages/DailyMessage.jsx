@@ -7,6 +7,7 @@ import { useMe } from "../hooks/useMe";
 import GradientASCII from "../components/GradientASCII";
 import Seo from "../components/Seo";
 import { PauseIcon, PlayIcon } from "../components/Icons";
+import { linkParts } from "../linkParts";
 import { setWallPaused, useReducedMotion, useWallPaused } from "../wallMotion";
 
 //The daily message page: a black hole drawn in characters, the site's one
@@ -88,7 +89,7 @@ const MessageEditor = ({ current }) => {
       className="mt-16 w-full max-w-2xl rounded-2xl border border-white/15 bg-white/5 p-5 text-left"
     >
       <h2 id="daily-editor" className="font-display text-2xl text-white">Change the message</h2>
-      <p className="mt-1 text-sm text-white/70">Only you see this box. Save it empty to remove the message.</p>
+      <p className="mt-1 text-sm text-white/70">Only you see this box. Links you paste become clickable. Save it empty to remove the message.</p>
       <label htmlFor="daily-text" className="sr-only">Daily message</label>
       <textarea
         id="daily-text"
@@ -121,6 +122,26 @@ const MessageEditor = ({ current }) => {
     </form>
   );
 };
+
+//The message as written, with any web address in it made a link. The address
+//is shown without its https:// since the type here is large.
+const MessageText = ({ text }) =>
+  linkParts(text).map((part, index) =>
+    part.href ? (
+      <a
+        key={index}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-white/50 underline-offset-4 hover:decoration-white"
+      >
+        {part.text.replace(/^https?:\/\//i, "").replace(/\/$/, "")}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    ) : (
+      part.text
+    )
+  );
 
 const DailyMessage = () => {
   const { data, loading, error } = useQuery(GET_DAILY_MESSAGE, { fetchPolicy: "cache-and-network" });
@@ -161,7 +182,7 @@ const DailyMessage = () => {
           <p role="alert" className="text-red-300">Couldn&rsquo;t load the message. Try again in a moment.</p>
         ) : message ? (
           <p className="whitespace-pre-line text-balance break-words font-mono text-2xl font-medium leading-snug text-white sm:text-3xl">
-            {message.text}
+            <MessageText text={message.text} />
           </p>
         ) : (
           <p className="text-white/60">No message yet. Check back soon.</p>
